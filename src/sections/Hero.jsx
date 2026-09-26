@@ -16,7 +16,7 @@ export default function Hero() {
 
       <div className="container text-center md:text-left">
         <div className="max-w-3xl mx-auto md:mx-0">
-          <p className="kicker-label hero-location-kicer mb-6 animate-fade-in-up justify-center md:justify-start" style={{ animationDelay: '0ms' }}>
+          <p className="kicker-label hero-location-kicker mb-6 animate-fade-in-up justify-center md:justify-start" style={{ animationDelay: '0ms' }}>
             <span aria-hidden="true">&mdash;</span> Full Stack Web Developer <span aria-hidden="true">&mdash;</span> West Bengal, India
           </p>
 
