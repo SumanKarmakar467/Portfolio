@@ -1,15 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { techStack } from '../constants/techStack';
+import SectionHeading from '../components/SectionHeading';
 import useIntersectionObserver from '../hooks/useIntersectionObserver';
-import SectionAccent3D from '../components/SectionAccent3D';
 import './TechStack.css';
 
-const PROJECT_SEARCH_EVENT = 'portfolio-project-search';
-const ALL_FILTER = 'all';
 const CATEGORY_CONFIG = [
   { id: 'frontend', label: 'Frontend', sources: ['frontend'] },
   { id: 'backend', label: 'Backend', sources: ['backend'] },
-  { id: 'databaseTools', label: 'Database & Tools', sources: ['database', 'tools'] },
+  { id: 'databaseTools', label: 'Database & Cloud', sources: ['database'] },
+  { id: 'tools', label: 'Developer Tools', sources: ['tools'] },
   { id: 'ai', label: 'AI Toolkit', sources: ['ai'] },
 ];
 
@@ -104,62 +103,27 @@ function CustomSkillIcon({ type }) {
   );
 }
 
-function midiToFrequency(midi) {
-  return 440 * 2 ** ((midi - 69) / 12);
-}
-
-function playHoverTune(audioContext) {
-  const now = audioContext.currentTime;
-  const riff = [
-    { midi: 42, time: 0.0, duration: 0.12 },
-    { midi: 42, time: 0.13, duration: 0.11 },
-    { midi: 45, time: 0.27, duration: 0.12 },
-    { midi: 42, time: 0.43, duration: 0.14 },
-    { midi: 40, time: 0.62, duration: 0.19 },
-  ];
-
-  const masterGain = audioContext.createGain();
-  masterGain.gain.setValueAtTime(0.0001, now);
-  masterGain.gain.exponentialRampToValueAtTime(0.032, now + 0.02);
-  masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-  masterGain.connect(audioContext.destination);
-
-  const lowpass = audioContext.createBiquadFilter();
-  lowpass.type = 'lowpass';
-  lowpass.frequency.setValueAtTime(1420, now);
-  lowpass.Q.setValueAtTime(0.8, now);
-  lowpass.connect(masterGain);
-
-  riff.forEach((note) => {
-    const start = now + note.time;
-    const end = start + note.duration;
-    const osc = audioContext.createOscillator();
-    const noteGain = audioContext.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(midiToFrequency(note.midi), start);
-    noteGain.gain.setValueAtTime(0.0001, start);
-    noteGain.gain.exponentialRampToValueAtTime(0.38, start + 0.02);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, end);
-
-    osc.connect(noteGain);
-    noteGain.connect(lowpass);
-    osc.start(start);
-    osc.stop(end + 0.02);
-
-    osc.onended = () => {
-      noteGain.disconnect();
-      osc.disconnect();
-    };
-  });
-
-  window.setTimeout(() => {
-    lowpass.disconnect();
-    masterGain.disconnect();
-  }, 1200);
-}
-
 function CategoryIcon({ categoryId }) {
+  if (categoryId === 'mern') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 4.5 18.5 8.3v7.4L12 19.5l-6.5-3.8V8.3L12 4.5Z" />
+        <path d="M5.5 8.3 12 12l6.5-3.7M12 12v7.5" />
+      </svg>
+    );
+  }
+
+  if (categoryId === 'all') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="6" height="6" rx="1" />
+        <rect x="14" y="4" width="6" height="6" rx="1" />
+        <rect x="4" y="14" width="6" height="6" rx="1" />
+        <rect x="14" y="14" width="6" height="6" rx="1" />
+      </svg>
+    );
+  }
+
   if (categoryId === 'frontend') {
     return (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -200,224 +164,116 @@ function CategoryIcon({ categoryId }) {
   );
 }
 
-export default function TechStack() {
-  const { ref, isIntersecting } = useIntersectionObserver({ threshold: 0.15, rootMargin: '120px 0px' });
-  const [activeFilter, setActiveFilter] = useState(ALL_FILTER);
-  const audioContextRef = useRef(null);
-  const lastHoverRef = useRef({ key: '', time: 0 });
+const categories = CATEGORY_CONFIG.map((category) => ({
+  ...category,
+  skills: category.sources.flatMap((source) => techStack[source] ?? []),
+}));
+const allSkills = categories.flatMap((category) => category.skills);
 
-  const getAudioContext = useCallback(() => {
-    if (typeof window === 'undefined') return null;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
+function SkillIcon({ name, icon }) {
+  const [failed, setFailed] = useState(false);
+  const url = getOfficialIconUrl(name);
 
-    if (!audioContextRef.current) {
-      audioContextRef.current = new AudioContextClass();
-    }
+  if (icon?.custom) return <CustomSkillIcon type={icon.custom} />;
+  if (url && !failed) {
+    return <img src={url} alt="" className="tech-skill-icon" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  }
+  return <span className="tech-skill-initial">{name.slice(0, 2)}</span>;
+}
 
-    return audioContextRef.current;
-  }, []);
-
-  const unlockAudio = useCallback(() => {
-    const context = getAudioContext();
-    if (context?.state === 'suspended') {
-      context.resume().catch(() => {});
-    }
-  }, [getAudioContext]);
-
-  useEffect(() => {
-    window.addEventListener('pointerdown', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
-
-    return () => {
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
-
-      if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
-        audioContextRef.current = null;
-      }
-    };
-  }, [unlockAudio]);
-
-  const handleSkillHover = useCallback(
-    (skillName) => {
-      const now = performance.now();
-      if (lastHoverRef.current.key === skillName && now - lastHoverRef.current.time < 150) return;
-      lastHoverRef.current = { key: skillName, time: now };
-
-      const context = getAudioContext();
-      if (!context) return;
-
-      if (context.state === 'suspended') {
-        context
-          .resume()
-          .then(() => {
-            if (context.state === 'running') playHoverTune(context);
-          })
-          .catch(() => {});
-        return;
-      }
-
-      if (context.state === 'running') {
-        playHoverTune(context);
-      }
-    },
-    [getAudioContext],
+function SkillSphere({ onPointerMove }) {
+  return (
+    <div className="tech-sphere" aria-hidden="true">
+      <div className="tech-sphere-core" onPointerMove={onPointerMove} />
+      <div className="tech-sphere-rotor">
+        <div className="tech-sphere-seam tech-sphere-seam--first" />
+        <div className="tech-sphere-seam tech-sphere-seam--second" />
+        {allSkills.map((skill, index) => {
+          const latitude = Math.asin(1 - 2 * (index + .5) / allSkills.length) * 180 / Math.PI;
+          const icon = getSkillIcon(skill.name);
+          return (
+            <span
+              className="tech-sphere-point"
+              key={skill.name}
+              style={{
+                '--longitude': `${index * 137.51 % 360}deg`,
+                '--latitude': `${-latitude}deg`,
+                '--skill-color': icon ? `#${icon.color}` : 'var(--primary)',
+              }}
+            >
+              <SkillIcon name={skill.name} icon={icon} />
+            </span>
+          );
+        })}
+      </div>
+      <div className="tech-sphere-rim" />
+    </div>
   );
+}
 
-  const skillsByCategory = useMemo(() => {
-    return CATEGORY_CONFIG.reduce((accumulator, category) => {
-      const groupedSkills = category.sources.flatMap((source) => techStack[source] || []);
-      accumulator[category.id] = groupedSkills.filter((item) => Boolean(getSkillIcon(item.name)));
-      return accumulator;
-    }, {});
-  }, []);
-
-  const visibleCategories = useMemo(() => {
-    if (activeFilter === ALL_FILTER) {
-      return CATEGORY_CONFIG.map((category) => ({
-        ...category,
-        skills: skillsByCategory[category.id] || [],
-      }));
-    }
-
-    const category = CATEGORY_CONFIG.find((item) => item.id === activeFilter);
-    if (!category) return [];
-    return [{ ...category, skills: skillsByCategory[category.id] || [] }];
-  }, [activeFilter, skillsByCategory]);
-
-  const activeCategoryLabel =
-    activeFilter === ALL_FILTER
-      ? 'All Skills'
-      : CATEGORY_CONFIG.find((category) => category.id === activeFilter)?.label || 'Skills';
-
-  const handleTechClick = (techName) => {
-    try {
-      localStorage.setItem('projectSearchQuery', techName);
-    } catch {
-      // localStorage unavailable; the click-to-search event below still fires.
-    }
-    window.dispatchEvent(
-      new CustomEvent(PROJECT_SEARCH_EVENT, {
-        detail: { query: techName },
-      }),
-    );
-
-    const projectsSection = document.getElementById('projects');
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.location.hash = 'projects';
-    }
-  };
+export default function TechStack({ onProjectSearch }) {
+  const [view, setView] = useState('orbit');
+  const expanded = view !== 'orbit';
+  const { ref, isIntersecting } = useIntersectionObserver({ threshold: 0, rootMargin: '0px' });
 
   return (
-    <section id="techstack" className="section bg-surface">
-      <div className="container" ref={ref}>
-        <div className="tech-stack-shell">
-          <div className="tech-intro">
-            <p className="tech-intro-kicker flex items-center gap-2">
-              <SectionAccent3D size="sm" />
-              Expertise
-            </p>
-            <h2 className="section-title">Skills &amp; Technologies</h2>
-            <p className="section-subtitle">
-              The tools, languages, and frameworks I use to build full-stack web products.
-            </p>
-          </div>
-
-          <div className="tech-filter-nav" role="tablist" aria-label="Skill categories">
+    <section className="section showcase-section tech-section" aria-labelledby="techstack-heading">
+      <div className="container">
+        <SectionHeading
+          id="techstack-heading"
+          title="Tech stack"
+          description="Explore the technologies I use across the stack."
+          action={
             <button
               type="button"
-              role="tab"
-              aria-selected={activeFilter === ALL_FILTER}
-              className={`tech-filter-btn ${activeFilter === ALL_FILTER ? 'is-active' : ''}`}
-              onClick={() => setActiveFilter(ALL_FILTER)}
+              className="showcase-button"
+              aria-expanded={expanded}
+              aria-controls="tech-groups"
+              onClick={() => setView((current) => current === 'pinned' ? 'orbit' : 'pinned')}
             >
-              All
+              {view === 'pinned' ? 'Show sphere' : 'Browse categories'}
+              <span aria-hidden="true">{view === 'pinned' ? '↻' : '↓'}</span>
             </button>
-            {CATEGORY_CONFIG.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={activeFilter === category.id}
-                className={`tech-filter-btn ${activeFilter === category.id ? 'is-active' : ''}`}
-                onClick={() => setActiveFilter(category.id)}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
+          }
+        />
 
-          <div
-            className={`tech-collection-surface ${isIntersecting ? 'is-visible' : ''}`}
-            aria-label={`${activeCategoryLabel} skills`}
-          >
-            <div className="tech-collection-head">
-              <p className="tech-collection-title">{activeCategoryLabel}</p>
-              <p className="tech-collection-hint">Click any skill to jump to matching projects.</p>
-            </div>
-
-            <div
-              className={`tech-categories-grid ${
-                visibleCategories.length === 1 ? 'tech-categories-grid--single' : ''
-              }`}
-            >
-              {visibleCategories.map((category, categoryIndex) => (
-                <article
-                  key={category.id}
-                  className="tech-category-panel"
-                  style={{ '--panel-delay': `${categoryIndex * 70}ms` }}
-                >
-                  <div className="tech-category-head">
-                    <div className="tech-category-title-wrap">
-                      <span className="tech-category-icon">
-                        <CategoryIcon categoryId={category.id} />
-                      </span>
-                      <h3 className="tech-category-title">{category.label}</h3>
-                    </div>
-                    <span className="tech-category-count">{category.skills.length} skills</span>
-                  </div>
-
-                  {category.skills.length === 0 && (
-                    <p className="tech-empty-state">No skills available in this category.</p>
-                  )}
-
-                  <div className="tech-skill-list">
-                    {category.skills.map((skill) => {
-                      const icon = getSkillIcon(skill.name);
-                      if (!icon) return null;
-                      const iconUrl = getOfficialIconUrl(skill.name);
-
-                      return (
+        <div
+          className={`tech-display${expanded ? ' is-expanded' : ''}${isIntersecting ? ' is-visible' : ''}`}
+          ref={ref}
+          onPointerLeave={() => setView((current) => current === 'preview' ? 'orbit' : current)}
+          onFocusCapture={() => {
+            if (view === 'preview') setView('pinned');
+          }}
+        >
+          <SkillSphere onPointerMove={(event) => {
+            if (event.pointerType === 'mouse') setView((current) => current === 'orbit' ? 'preview' : current);
+          }} />
+          <div id="tech-groups" className="tech-groups" aria-hidden={!expanded} inert={expanded ? undefined : ''}>
+            {categories.map((category) => (
+              <article className="tech-group" key={category.id}>
+                <h3><span className="tech-category-icon"><CategoryIcon categoryId={category.id} /></span>{category.label}</h3>
+                <ul className="tech-list">
+                  {category.skills.map((skill) => {
+                    const icon = getSkillIcon(skill.name);
+                    return (
+                      <li key={skill.name}>
                         <button
-                          key={`${category.id}-${skill.name}`}
                           type="button"
-                          className="tech-skill-chip"
-                          style={{ '--skill-color': `#${icon.color}` }}
-                          title={skill.name}
-                          aria-label={skill.name}
-                          onClick={() => handleTechClick(skill.name)}
-                          onMouseEnter={() => handleSkillHover(skill.name)}
-                          onFocus={() => handleSkillHover(skill.name)}
+                          className="tech-chip"
+                          style={{ '--skill-color': icon ? `#${icon.color}` : 'var(--primary)' }}
+                          aria-label={`Find projects using ${skill.name}`}
+                          onClick={() => onProjectSearch(skill.name)}
                         >
-                          <span className="tech-skill-icon-badge">
-                            {icon.custom ? (
-                              <CustomSkillIcon type={icon.custom} />
-                            ) : (
-                              <img src={iconUrl} alt="" className="tech-skill-icon" loading="lazy" />
-                            )}
-                          </span>
-                          <span className="tech-skill-name">{skill.name}</span>
+                          <span className="tech-chip-icon" aria-hidden="true"><SkillIcon name={skill.name} icon={icon} /></span>
+                          <span>{skill.name}</span>
+                          <span className="tech-chip-arrow" aria-hidden="true">&#8599;</span>
                         </button>
-                      );
-                    })}
-                  </div>
-                </article>
-              ))}
-            </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            ))}
           </div>
         </div>
       </div>

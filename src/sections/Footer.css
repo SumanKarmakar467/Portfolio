@@ -1,74 +1,14 @@
-.site-footer {
-  position: relative;
-  overflow: hidden;
-}
-
-.site-footer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
-}
-
-.footer-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 0.65rem;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: #fff;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 800;
-  font-size: 0.9rem;
-  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary) 65%, transparent);
-}
-
-.footer-link {
-  position: relative;
-  width: fit-content;
-}
-
-.footer-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  height: 1px;
-  width: 0;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
-  transition: width 0.25s ease;
-}
-
-.footer-link:hover::after {
-  width: 100%;
-}
-
-.footer-social-icon {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 0.85rem;
-  border: none;
-  background: var(--surface);
-  color: var(--muted);
-  transition: transform 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth), background 0.35s var(--ease-smooth);
-  box-shadow:
-    var(--neu-dist-sm) var(--neu-dist-sm) var(--neu-blur-sm) var(--neu-dark),
-    calc(var(--neu-dist-sm) * -1) calc(var(--neu-dist-sm) * -1) var(--neu-blur-sm) var(--neu-light);
-}
-
-.footer-social-icon:hover {
-  transform: translateY(-3px) scale(1.06);
-  color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  box-shadow:
-    var(--neu-dist-sm) var(--neu-dist-sm) var(--neu-blur-sm) color-mix(in srgb, var(--primary) 55%, black 15%),
-    calc(var(--neu-dist-sm) * -1) calc(var(--neu-dist-sm) * -1) var(--neu-blur-sm) color-mix(in srgb, var(--primary) 55%, white 35%),
-    0 14px 26px -14px color-mix(in srgb, var(--primary) 70%, transparent);
+.site-footer { border-top: 1px solid var(--border); padding-block: 2.2rem; background: var(--background-secondary); }
+.lunar-footer { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1.3rem 2rem; }
+.lunar-footer-brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--emphasis); }
+.lunar-footer-brand strong { display: block; font: 500 .82rem/1.3 var(--font-mono); letter-spacing: .24em; }
+.lunar-footer-brand small { color: var(--muted); font-size: .76rem; }
+.lunar-footer nav { display: flex; justify-content: end; flex-wrap: wrap; gap: .55rem 1.3rem; }
+.lunar-footer nav a, .lunar-footer p { color: var(--muted); font-size: .77rem; }
+.lunar-footer p { grid-column: 1 / -1; padding-top: .8rem; border-top: 1px solid var(--border); }
+.lunar-footer p a { text-decoration: underline; text-underline-offset: .25em; }
+.lunar-footer a:hover { color: var(--emphasis); }
+@media (max-width: 690px) {
+  .lunar-footer { grid-template-columns: 1fr; }
+  .lunar-footer nav { justify-content: start; }
 }

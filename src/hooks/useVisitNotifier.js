@@ -91,6 +91,12 @@ export default function useVisitNotifier() {
       }
     }
 
-    notifyDiscord();
+    const timer = document.readyState === 'complete' ? window.setTimeout(notifyDiscord, 0) : undefined;
+    if (timer === undefined) window.addEventListener('load', notifyDiscord, { once: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('load', notifyDiscord);
+    };
   }, []);
 }

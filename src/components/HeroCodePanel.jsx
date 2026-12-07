@@ -1,124 +1,147 @@
 import React, { useEffect, useState } from 'react';
+import useIntersectionObserver from '../hooks/useIntersectionObserver';
 import './HeroCodePanel.css';
 
-const SNIPPETS = [
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+const SAMPLES = [
   {
-    name: 'twoSum.js',
-    code: `function twoSum(nums, target) {
-  const map = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    const rest = target - nums[i];
-    if (map.has(rest)) return [map.get(rest), i];
-    map.set(nums[i], i);
-  }
-}`,
+    label: 'React',
+    layer: 'Interface',
+    file: 'Projects.jsx',
+    code: [
+      "export function Projects() {",
+      "  const [projects, setProjects] = useState([]);",
+      "",
+      "  useEffect(() => {",
+      "    fetch('/api/projects')",
+      "      .then(response => response.json())",
+      "      .then(setProjects);",
+      "  }, []);",
+      "",
+      "  return <ProjectGrid projects={projects} />;",
+      "}",
+    ].join('\n'),
   },
   {
-    name: 'binarySearch.js',
-    code: `function binarySearch(arr, target) {
-  let lo = 0, hi = arr.length - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (arr[mid] === target) return mid;
-    arr[mid] < target ? lo = mid + 1 : hi = mid - 1;
-  }
-  return -1;
-}`,
+    label: 'Node.js',
+    layer: 'Express API',
+    file: 'projects.routes.js',
+    code: [
+      "router.get('/api/projects', async (req, res) => {",
+      "  const projects = await Project.find({",
+      "    published: true,",
+      "  })",
+      "    .sort({ createdAt: -1 })",
+      "    .limit(12)",
+      "    .lean();",
+      "",
+      "  return res.status(200).json(projects);",
+      "});",
+    ].join('\n'),
   },
   {
-    name: 'reverseList.js',
-    code: `function reverseList(head) {
-  let prev = null;
-  while (head) {
-    const next = head.next;
-    head.next = prev;
-    prev = head;
-    head = next;
-  }
-  return prev;
-}`,
+    label: 'MongoDB',
+    layer: 'Data',
+    file: 'project.model.js',
+    code: [
+      "const projectSchema = new Schema({",
+      "  title: { type: String, required: true },",
+      "  technologies: [String],",
+      "  sourceUrl: String,",
+      "  liveUrl: String,",
+      "  published: { type: Boolean, index: true },",
+      "}, { timestamps: true });",
+      "",
+      "export const Project = model('Project', projectSchema);",
+    ].join('\n'),
   },
 ];
 
-const KEYWORDS = /\b(function|const|let|var|if|return|while|for)\b/g;
+const TOKEN = /('(?:[^']*)'?|"(?:[^"]*)"?|\b(?:export|const|function|return|new|await|async|true|false)\b|\b\d+\b|[{}()[\];,]|<\/?[\w]+)/g;
+const KEYWORD = /^(export|const|function|return|new|await|async|true|false)$/;
 
-function highlightCode(text) {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(KEYWORDS, '<span class="hero-code-kw">$1</span>')
-    .replace(/\b(-?\d+)\b/g, '<span class="hero-code-num">$1</span>');
+function highlight(line) {
+  return line.split(TOKEN).map((token, index) => {
+    if (index % 2 === 0) return token;
+    let style = 'punctuation';
+    if (token.startsWith("'") || token.startsWith('"')) style = 'string';
+    else if (KEYWORD.test(token)) style = 'keyword';
+    else if (token.startsWith('<') || /^\d+$/.test(token)) style = 'literal';
+    return <span key={index} className={`code-${style}`}>{token}</span>;
+  });
 }
 
-function useCodeTypewriter(snippets, { typeSpeed = 22, holdTime = 1800, deleteSpeed = 8 } = {}) {
-  const [snippetIndex, setSnippetIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-  const [reduceMotion] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-
-  const fullText = snippets[snippetIndex].code;
+export default function HeroCodePanel({ paused }) {
+  const { ref, isIntersecting } = useIntersectionObserver({ rootMargin: '0px' });
+  const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const [position, setPosition] = useState({ index: 0, length: 72 });
+  const sample = SAMPLES[position.index];
+  const lines = (reduced ? sample.code : sample.code.slice(0, position.length)).split('\n');
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
-
-    let timeoutId;
-    const runWhenVisible = (fn, delay) => {
-      timeoutId = window.setTimeout(() => {
-        if (document.hidden) {
-          // Tab is backgrounded: stop burning cycles, just poll occasionally.
-          runWhenVisible(fn, 400);
-          return;
-        }
-        fn();
-      }, delay);
+    const preference = window.matchMedia(REDUCED_MOTION);
+    const change = (event) => setReduced(event.matches);
+    const visibility = () => setPageVisible(!document.hidden);
+    preference.addEventListener('change', change);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      preference.removeEventListener('change', change);
+      document.removeEventListener('visibilitychange', visibility);
     };
+  }, []);
 
-    if (!deleting && charIndex === fullText.length) {
-      runWhenVisible(() => setDeleting(true), holdTime);
-      return () => window.clearTimeout(timeoutId);
-    }
-
-    if (deleting && charIndex === 0) {
-      setDeleting(false);
-      setSnippetIndex((prev) => (prev + 1) % snippets.length);
-      return undefined;
-    }
-
-    runWhenVisible(
-      () => setCharIndex((prev) => prev + (deleting ? -1 : 1)),
-      deleting ? deleteSpeed : typeSpeed,
-    );
-    return () => window.clearTimeout(timeoutId);
-  }, [charIndex, deleting, fullText, snippets.length, reduceMotion, typeSpeed, deleteSpeed, holdTime]);
-
-  if (reduceMotion) return { text: fullText, name: snippets[snippetIndex].name };
-  return { text: fullText.slice(0, charIndex), name: snippets[snippetIndex].name };
-}
-
-export default function HeroCodePanel() {
-  const { text, name } = useCodeTypewriter(SNIPPETS);
+  useEffect(() => {
+    if (paused || reduced || !isIntersecting || !pageVisible) return undefined;
+    const complete = position.length >= sample.code.length;
+    const timer = window.setTimeout(() => {
+      setPosition((current) => complete
+        ? { index: (current.index + 1) % SAMPLES.length, length: 0 }
+        : { ...current, length: Math.min(current.length + 3, sample.code.length) });
+    }, complete ? 2200 : 32);
+    return () => window.clearTimeout(timer);
+  }, [position, sample, reduced, paused, isIntersecting, pageVisible]);
 
   return (
-    <div className="hero-code-stage" aria-hidden="true">
-      <div className="hero-code-card">
-        <div className="hero-code-titlebar">
-          <span className="hero-code-dot hero-code-dot-red" />
-          <span className="hero-code-dot hero-code-dot-yellow" />
-          <span className="hero-code-dot hero-code-dot-green" />
-          <span className="hero-code-filename">{name}</span>
-        </div>
-        <pre className="hero-code-body">
-          <code dangerouslySetInnerHTML={{ __html: highlightCode(text) }} />
-          <span className="hero-code-cursor" />
-        </pre>
+    <div ref={ref} className="hero-editor" aria-label="Full-stack code examples">
+      <div className="hero-editor-titlebar">
+        <span className="hero-editor-lights" aria-hidden="true"><i /><i /><i /></span>
+        <span>{sample.file}</span>
+        <span className="hero-editor-language">JavaScript</span>
       </div>
 
-      <span className="hero-code-badge hero-code-badge-1">O(n)</span>
-      <span className="hero-code-badge hero-code-badge-2">{'{ }'}</span>
-      <span className="hero-code-badge hero-code-badge-3">DSA</span>
+      <div className="hero-editor-tabs" role="group" aria-label="Choose a code example">
+        {SAMPLES.map((item, index) => (
+          <button
+            key={item.label}
+            type="button"
+            aria-pressed={index === position.index}
+            onClick={() => setPosition({ index, length: SAMPLES[index].code.length })}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <pre className="hero-editor-body" aria-hidden="true">
+        <code>
+          {lines.map((line, index) => (
+            <span className="hero-code-line" key={index}>
+              <span className="hero-code-number">{String(index + 1).padStart(2, '0')}</span>
+              <span>{highlight(line)}{!paused && !reduced && index === lines.length - 1 && <i className="hero-code-cursor" />}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+      <pre className="sr-only"><code>{sample.code}</code></pre>
+
+      <div className="hero-editor-flow" aria-label="Request flow">
+        {SAMPLES.map((item, index) => (
+          <span key={item.label} className={index === position.index ? 'is-current' : undefined}>
+            <i aria-hidden="true" />{item.layer}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

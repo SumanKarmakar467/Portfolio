@@ -4,11 +4,14 @@ export const experience = [
     role: 'MERN Stack Developer Intern',
     company: 'FlexTenure Solutions Pvt. Ltd.',
     location: 'Remote',
+    joined: '2026-07',
     duration: 'Jul 2026 - Present',
     current: true,
     points: [
-      'Developing production-ready MERN applications using MongoDB, Express.js, React.js, and Node.js while implementing scalable REST APIs and secure authentication.',
-      'Collaborating with the development team to build new features, resolve bugs, integrate databases, and maintain clean, efficient code using Git and GitHub.',
+      'Develop MERN applications using MongoDB, Express.js, React, and Node.js.',
+      'Build REST APIs and implement secure authentication.',
+      'Collaborate with the development team to deliver features and fix bugs.',
+      'Integrate databases and manage code changes with Git and GitHub.',
     ],
   },
 ];

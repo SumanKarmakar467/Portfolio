@@ -35,7 +35,6 @@ export default function useIntersectionObserver(options = {}) {
     observer.observe(element);
 
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { ref, isIntersecting, hasIntersected };

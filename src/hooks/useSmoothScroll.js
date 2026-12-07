@@ -1,49 +1,42 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 
-export default function useSmoothScroll() {
+export default function useSmoothScroll(enabled) {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!enabled) return undefined;
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
-
-    window.lenis = lenis;
-
-    let rafId;
+    let lenis;
+    let frame;
+    const stop = () => {
+      if (!lenis) return;
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+      lenis = undefined;
+    };
     const raf = (time) => {
       lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
     };
-    rafId = requestAnimationFrame(raf);
-
-    const handleAnchorClick = (event) => {
-      const anchor = event.target.closest('a[href^="#"]');
-      if (!anchor) return;
-
-      const id = anchor.getAttribute('href');
-      if (!id || id === '#') return;
-
-      const target = document.querySelector(id);
-      if (!target) return;
-
-      event.preventDefault();
-      lenis.scrollTo(target, { offset: -72, duration: 1.3 });
-    };
-
-    document.addEventListener('click', handleAnchorClick);
-
-    return () => {
-      document.removeEventListener('click', handleAnchorClick);
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      if (window.lenis === lenis) {
-        delete window.lenis;
+    const sync = () => {
+      if (preference.matches) {
+        stop();
+      } else if (!lenis) {
+        lenis = new Lenis({
+          duration: 1.1,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+          smoothWheel: true,
+          touchMultiplier: 1.4,
+        });
+        frame = requestAnimationFrame(raf);
       }
     };
-  }, []);
+
+    preference.addEventListener('change', sync);
+    sync();
+    return () => {
+      preference.removeEventListener('change', sync);
+      stop();
+    };
+  }, [enabled]);
 }

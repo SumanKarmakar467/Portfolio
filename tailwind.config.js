@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        'playfair': ['Playfair Display', 'serif'],
-        'space': ['Space Grotesk', 'sans-serif'],
-        'dm': ['DM Sans', 'sans-serif'],
-        'mono': ['JetBrains Mono', 'monospace'],
+        'playfair': ['Geist', 'sans-serif'],
+        'space': ['Geist', 'sans-serif'],
+        'dm': ['Geist', 'sans-serif'],
+        'mono': ['IBM Plex Mono', 'monospace'],
       },
       colors: {
         primary: 'var(--primary)',

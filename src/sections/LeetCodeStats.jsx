@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import GameSnake from '../components/GameSnake';
-import SectionAccent3D from '../components/SectionAccent3D';
+import ActivityReport from '../components/ActivityCalendar';
+import SectionHeading from '../components/SectionHeading';
 
 const LEETCODE_USERNAME = 'suman2k04';
 const LEETCODE_API_URLS = [
@@ -8,22 +8,12 @@ const LEETCODE_API_URLS = [
   `https://alfa-leetcode-api.onrender.com/${LEETCODE_USERNAME}/solved`,
 ];
 
-function StatCard({ label, value, tone }) {
-  const toneClass =
-    tone === 'easy' ? 'text-emerald-500' : tone === 'medium' ? 'text-amber-500' : 'text-rose-500';
-
-  return (
-    <div className="rounded-2xl border border-border bg-gradient-to-br from-surface to-background/70 p-5 text-center shadow-sm min-h-[118px] flex flex-col items-center justify-center">
-      <p className="text-xs uppercase tracking-[0.2em] text-muted leading-5">{label}</p>
-      <p className={`mt-2 text-4xl font-playfair font-bold leading-none tabular-nums ${toneClass}`}>{value}</p>
-    </div>
-  );
-}
-
 function buildWeeklyHeatmapFromUnixMap(unixMap = {}) {
   const dateCountMap = new Map();
   Object.entries(unixMap).forEach(([unix, count]) => {
-    const isoDate = new Date(Number(unix) * 1000).toISOString().slice(0, 10);
+    const date = new Date(Number(unix) * 1000);
+    if (Number.isNaN(date.getTime())) return;
+    const isoDate = date.toISOString().slice(0, 10);
     dateCountMap.set(isoDate, Number(count || 0));
   });
 
@@ -37,7 +27,9 @@ function buildWeeklyHeatmapFromUnixMap(unixMap = {}) {
 
   const cells = [];
   for (let d = new Date(gridStart); d <= today; d.setDate(d.getDate() + 1)) {
-    const iso = d.toISOString().slice(0, 10);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const iso = [d.getFullYear(), month, day].join('-');
     cells.push({
       date: iso,
       count: Number(dateCountMap.get(iso) || 0),
@@ -51,11 +43,6 @@ function buildWeeklyHeatmapFromUnixMap(unixMap = {}) {
   return weeks;
 }
 
-function formatDateLabel(isoDate) {
-  const d = new Date(`${isoDate}T00:00:00`);
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
 function getLast12Months() {
   const months = [];
   const now = new Date();
@@ -66,111 +53,26 @@ function getLast12Months() {
   return months;
 }
 
-function heatColor(count) {
-  if (count <= 0) return 'bg-[#2b2b2b]';
-  if (count <= 2) return 'bg-[#1e4f2b]';
-  if (count <= 5) return 'bg-[#1f7a36]';
-  if (count <= 9) return 'bg-[#24a148]';
-  return 'bg-[#4cd964]';
+function leetcodeActivityLevel(count) {
+  if (count <= 0) return 0;
+  if (count <= 2) return 1;
+  if (count <= 5) return 2;
+  if (count <= 9) return 3;
+  return 4;
 }
 
-function HeatmapGrid({ weeks, mode = 'submissions' }) {
-  const [hovered, setHovered] = useState(null);
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0, placement: 'top' });
-  const [bitten, setBitten] = useState(null);
-  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-  const updateTooltipPosition = (event) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const showBelow = rect.top < 64 && window.innerHeight - rect.bottom > 72;
-
-    setTooltipPos({
-      x: rect.left + rect.width / 2,
-      y: showBelow ? rect.bottom + 10 : rect.top - 10,
-      placement: showBelow ? 'bottom' : 'top',
-    });
-  };
-
-  const monthMarkers = useMemo(() => {
-    const markers = [];
-    let lastMonth = null;
-    weeks.forEach((week, index) => {
-      const first = week[0];
-      if (!first) return;
-      if (first.month !== lastMonth) {
-        markers.push({ index, month: monthLabels[first.month] });
-        lastMonth = first.month;
-      }
-    });
-    return markers;
-  }, [weeks]);
-
-  return (
-    <div className="rounded-xl border border-border bg-black/30 p-3">
-      <div className="relative mb-2 h-4">
-        {monthMarkers.map((marker) => (
-          <span
-            key={`${marker.index}-${marker.month}`}
-            className="absolute top-0 text-[10px] text-muted"
-            style={{ left: `${marker.index * 12}px` }}
-          >
-            {marker.month}
-          </span>
-        ))}
-      </div>
-
-      <div className="overflow-hidden">
-        <div className="relative inline-flex max-w-full gap-[2px]">
-          <GameSnake
-            columns={weeks.length}
-            rows={7}
-            onVisit={(col, row) => setBitten(`${col}-${row}`)}
-          />
-          {weeks.map((week, weekIndex) => (
-            <div key={weekIndex} className="flex flex-col gap-[3px]">
-              {week.map((day, dayIndex) => (
-                <button
-                  key={day.date}
-                  type="button"
-                  className={`h-[10px] w-[10px] rounded-[2px] ${heatColor(day.count)} transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-primary/80 ${
-                    bitten === `${weekIndex}-${dayIndex}` ? 'snake-bite' : ''
-                  }`}
-                  onMouseEnter={(event) => {
-                    setHovered(day);
-                    updateTooltipPosition(event);
-                  }}
-                  onMouseMove={updateTooltipPosition}
-                  onMouseLeave={() => setHovered(null)}
-                  aria-label={`${day.count} submissions on ${day.date}`}
-                />
-              ))}
-            </div>
-          ))}
-
-          {hovered && (
-            <div
-              className={`pointer-events-none fixed z-[999] w-max max-w-[210px] -translate-x-1/2 whitespace-nowrap rounded-lg border border-[#7ee787]/45 bg-[#120a12]/95 px-3 py-1.5 text-xs text-white shadow-lg ${
-                tooltipPos.placement === 'top' ? '-translate-y-full' : 'translate-y-0'
-              }`}
-              style={{
-                left: `clamp(105px, ${tooltipPos.x}px, calc(100vw - 105px))`,
-                top: tooltipPos.y,
-              }}
-            >
-              <span className="font-semibold text-[#7ee787]">{hovered.count}</span>{' '}
-              <span>{mode}</span>{' '}
-              <span className="text-[#f6c9d4]">on {formatDateLabel(hovered.date)}</span>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+function parseCalendar(value) {
+  try {
+    const calendar = typeof value === 'string' ? JSON.parse(value) : value;
+    return calendar && typeof calendar === 'object' && !Array.isArray(calendar) ? calendar : null;
+  } catch {
+    return null;
+  }
 }
 
-export default function LeetCodeStats() {
+export default function LeetCodeStats({ motionPaused }) {
   const [stats, setStats] = useState({ easySolved: null, mediumSolved: null, hardSolved: null, totalSolved: null });
-  const [calendar, setCalendar] = useState({});
+  const [calendar, setCalendar] = useState(null);
   const [monthFilter, setMonthFilter] = useState('all');
   const [lastUpdated, setLastUpdated] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -202,9 +104,10 @@ export default function LeetCodeStats() {
     };
 
     const cached = readCache();
+    let latestCalendar = parseCalendar(cached?.calendar);
     if (cached) {
       setStats(cached.stats);
-      setCalendar(cached.calendar);
+      setCalendar(latestCalendar);
       setLastUpdated(new Date(cached.savedAt));
       setLoading(false);
     }
@@ -222,14 +125,16 @@ export default function LeetCodeStats() {
           if (easy !== null || medium !== null || hard !== null || total !== null) {
             if (!isMounted) return;
             const nextStats = { easySolved: easy, mediumSolved: medium, hardSolved: hard, totalSolved: total };
-            const nextCalendar = data.submissionCalendar || calendar;
+            latestCalendar = parseCalendar(data.submissionCalendar) ?? latestCalendar;
             setStats(nextStats);
-            if (data.submissionCalendar) setCalendar(nextCalendar);
+            setCalendar(latestCalendar);
             setLastUpdated(new Date());
-            writeCache({ stats: nextStats, calendar: nextCalendar });
+            writeCache({ stats: nextStats, calendar: latestCalendar });
             return;
           }
-        } catch (_) {}
+        } catch {
+          // Try the next LeetCode endpoint.
+        }
       }
     };
 
@@ -243,7 +148,7 @@ export default function LeetCodeStats() {
     };
   }, []);
 
-  const allWeeks = useMemo(() => buildWeeklyHeatmapFromUnixMap(calendar), [calendar]);
+  const allWeeks = useMemo(() => buildWeeklyHeatmapFromUnixMap(calendar ?? undefined), [calendar]);
   const monthOptions = useMemo(() => ['all', ...getLast12Months()], []);
 
   const weeks = useMemo(() => {
@@ -279,99 +184,52 @@ export default function LeetCodeStats() {
   const displayValue = (value) => (value === null ? '--' : value);
 
   return (
-    <section id="leetcode" className="section">
+    <section className="section showcase-section activity-section" aria-labelledby="leetcode-heading">
       <div className="container">
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-3">
-            <SectionAccent3D />
-            <h2 className="section-title">LeetCode Progress</h2>
-          </div>
-          <p className="section-subtitle">Live interactive heatmap with daily hover insights.</p>
-        </div>
+        <SectionHeading
+          id="leetcode-heading"
+          label="Problem solving"
+          title="LeetCode progress."
+          action={
+            <a href={`https://leetcode.com/u/${LEETCODE_USERNAME}/`} target="_blank" rel="noopener noreferrer" className="showcase-button">
+              LeetCode profile <span aria-hidden="true">&#8599;</span>
+            </a>
+          }
+        />
 
-        <div className="max-w-6xl mx-auto space-y-6">
-          <article className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-background/80 p-5 shadow-sm sm:p-7">
-            <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-            <div className="relative grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-              <div className="min-w-0">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <h3 className="text-xl font-space font-semibold text-primary">DSA Snapshot</h3>
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    @{LEETCODE_USERNAME}
-                  </span>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <StatCard label="Easy Solved" value={displayValue(stats.easySolved)} tone="easy" />
-                  <StatCard label="Medium Solved" value={displayValue(stats.mediumSolved)} tone="medium" />
-                  <StatCard label="Hard Solved" value={displayValue(stats.hardSolved)} tone="hard" />
-                </div>
-                <div className="mt-4 rounded-2xl border border-border bg-background/40 px-4 py-3">
-                  <p className="text-xs uppercase tracking-[0.18em] text-muted">Total Solved</p>
-                  <p className="mt-1 text-3xl font-playfair font-bold text-text">{displayValue(stats.totalSolved)}</p>
-                  <p className="mt-2 text-sm text-muted">{loading ? 'Loading live data...' : 'Hover any cell to view date and submissions.'}</p>
-                </div>
-              </div>
-
-              <div className="min-w-0">
-                <div className="mb-3 flex items-center justify-between">
-                  <h4 className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Heatmap</h4>
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={monthFilter}
-                      onChange={(e) => setMonthFilter(e.target.value)}
-                      className="appearance-none rounded-xl border border-primary/70 bg-[#120a12] px-3 py-1.5 text-xs font-semibold text-primary shadow-[0_0_0_1px_rgba(255,77,109,0.18)] outline-none transition hover:bg-primary/20 hover:border-primary"
-                      style={{ colorScheme: 'dark' }}
-                    >
-                      {monthOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {option === 'all' ? 'All Months' : option}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-xs text-muted">Interactive</span>
-                  </div>
-                </div>
-                <div className="mb-2 flex items-center justify-between text-xs text-muted">
-                  <span>
-                    <span className="font-semibold text-text">{graphStats.solved}</span> submissions in the past one year
-                  </span>
-                  <span>Max streak: {graphStats.maxStreak}</span>
-                </div>
-                <HeatmapGrid weeks={weeks} mode="submissions" />
-                <div className="mt-3 flex items-center justify-between text-xs text-muted">
-                  <span>Less</span>
-                  <div className="flex items-center gap-1">
-                    {[0, 1, 2, 3, 4].map((lvl) => (
-                      <span key={lvl} className={`h-2.5 w-2.5 rounded-sm ${heatColor(lvl === 0 ? 0 : lvl * 3)}`} />
-                    ))}
-                  </div>
-                  <span>More</span>
-                </div>
-                <div className="mt-4 grid gap-3 text-center sm:grid-cols-4">
-                  <div className="rounded-xl border border-border/70 bg-background/35 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Submissions</p>
-                    <p className="mt-1 text-lg font-semibold text-text">{graphStats.solved}</p>
-                  </div>
-                  <div className="rounded-xl border border-border/70 bg-background/35 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Active Days</p>
-                    <p className="mt-1 text-lg font-semibold text-text">{graphStats.activeDays}</p>
-                  </div>
-                  <div className="rounded-xl border border-border/70 bg-background/35 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Best Day</p>
-                    <p className="mt-1 text-lg font-semibold text-text">{graphStats.bestDay}</p>
-                  </div>
-                  <div className="rounded-xl border border-border/70 bg-background/35 px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Max Streak</p>
-                    <p className="mt-1 text-lg font-semibold text-text">{graphStats.maxStreak}</p>
-                  </div>
-                </div>
-                <p className="mt-3 text-right text-[11px] text-muted">
-                  {lastUpdated ? `Auto-updated: ${lastUpdated.toLocaleTimeString()}` : ''}
-                </p>
-              </div>
+        <dl className="activity-overview" aria-label="Problems solved by difficulty">
+          {[
+            { label: 'Total solved', value: stats.totalSolved },
+            { label: 'Easy', value: stats.easySolved, tone: 'easy' },
+            { label: 'Medium', value: stats.mediumSolved, tone: 'medium' },
+            { label: 'Hard', value: stats.hardSolved, tone: 'hard' },
+          ].map(({ label, value, tone }) => (
+            <div className="activity-stat" key={label}>
+              <dt className="activity-stat-label">{label}</dt>
+              <dd className="activity-stat-value" data-tone={tone}>{displayValue(value)}</dd>
             </div>
-          </article>
-        </div>
+          ))}
+        </dl>
+
+        <ActivityReport
+          motionPaused={motionPaused}
+          title="Submission calendar"
+          activityName="submissions"
+          weeks={weeks}
+          getLevel={leetcodeActivityLevel}
+          months={monthOptions}
+          monthFilter={monthFilter}
+          onMonthChange={setMonthFilter}
+          loading={loading}
+          available={calendar !== null}
+          lastUpdated={lastUpdated}
+          metrics={[
+            { label: 'Submissions', value: graphStats.solved },
+            { label: 'Active days', value: graphStats.activeDays },
+            { label: 'Best day', value: graphStats.bestDay },
+            { label: 'Longest streak', value: graphStats.maxStreak },
+          ]}
+        />
       </div>
     </section>
   );

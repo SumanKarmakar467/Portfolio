@@ -1,90 +1,96 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import useIntersectionObserver from '../hooks/useIntersectionObserver';
 import './GameSnake.css';
 
-const STEP_MS = 260;
-const BODY_LENGTH = 7;
+const STEP_MS = 105;
+const BODY_LENGTH = 8;
+const distance = (first, second) => Math.abs(first[0] - second[0]) + Math.abs(first[1] - second[1]);
 
-function buildPath(columns, rows) {
-  if (columns <= 0 || rows <= 0) return [[0, 0]];
-  const path = [];
+function buildPath(targets) {
+  const remaining = [...targets];
+  const start = remaining.pop();
+  if (!start) return [];
 
-  for (let col = 0; col < columns; col += 1) {
-    if (col % 2 === 0) {
-      for (let row = 0; row < rows; row += 1) path.push([col, row]);
-    } else {
-      for (let row = rows - 1; row >= 0; row -= 1) path.push([col, row]);
+  const path = [start];
+  let [column, row] = start;
+
+  while (remaining.length) {
+    const origin = [column, row];
+    let nearest = 0;
+    let nearestDistance = distance(origin, remaining[0]);
+    for (let index = 1; index < remaining.length; index += 1) {
+      const nextDistance = distance(origin, remaining[index]);
+      if (nextDistance < nearestDistance) {
+        nearest = index;
+        nearestDistance = nextDistance;
+      }
+    }
+
+    const [[nextColumn, nextRow]] = remaining.splice(nearest, 1);
+    while (column !== nextColumn) {
+      column += Math.sign(nextColumn - column);
+      path.push([column, row]);
+    }
+    while (row !== nextRow) {
+      row += Math.sign(nextRow - row);
+      path.push([column, row]);
     }
   }
-
-  const lastRow = path[path.length - 1][1];
-  for (let col = columns - 2; col >= 0; col -= 1) path.push([col, lastRow]);
-
   return path;
 }
 
-export default function GameSnake({ columns, rows = 7, onVisit }) {
-  const path = useMemo(() => buildPath(columns, rows), [columns, rows]);
-  const [history, setHistory] = useState(() => Array.from({ length: BODY_LENGTH }, () => path[0] || [0, 0]));
-  const onVisitRef = useRef(onVisit);
-  const layerRef = useRef(null);
-  const isVisibleRef = useRef(true);
-  onVisitRef.current = onVisit;
+export default function GameSnake({ columns, rows = 7, targets, paused, onVisit, onFinish }) {
+  const path = useMemo(() => buildPath(targets), [targets]);
+  const { ref, isIntersecting } = useIntersectionObserver({ rootMargin: '0px' });
+  const [step, setStep] = useState(-1);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const callbacks = useRef({ onVisit, onFinish });
 
   useEffect(() => {
-    setHistory(Array.from({ length: BODY_LENGTH }, () => path[0] || [0, 0]));
+    callbacks.current = { onVisit, onFinish };
+  }, [onVisit, onFinish]);
+
+  useEffect(() => {
+    setStep(-1);
   }, [path]);
 
   useEffect(() => {
-    const element = layerRef.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisibleRef.current = entry.isIntersecting;
-    });
-    observer.observe(element);
-
-    return () => observer.disconnect();
+    const onVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion || path.length <= 1) return undefined;
-
-    let stepIndex = 0;
-    const intervalId = window.setInterval(() => {
-      if (!isVisibleRef.current) return;
-      stepIndex = (stepIndex + 1) % path.length;
-      setHistory((prev) => [path[stepIndex], ...prev.slice(0, BODY_LENGTH - 1)]);
-    }, STEP_MS);
-
-    return () => window.clearInterval(intervalId);
-  }, [path]);
-
-  const [headCol, headRow] = history[0];
+    if (paused || !pageVisible || !isIntersecting || step >= path.length - 1) return undefined;
+    const timer = window.setTimeout(() => setStep((current) => current + 1), step < 0 ? 480 : STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [paused, pageVisible, isIntersecting, step, path]);
 
   useEffect(() => {
-    onVisitRef.current?.(headCol, headRow);
-  }, [headCol, headRow]);
-
-  const colDenom = Math.max(columns - 1, 1);
-  const rowDenom = Math.max(rows - 1, 1);
-  const toPercent = ([col, row]) => ({
-    left: `${(col / colDenom) * 100}%`,
-    top: `${(row / rowDenom) * 100}%`,
-  });
+    if (!path[step]) return undefined;
+    const timer = window.setTimeout(() => {
+      callbacks.current.onVisit(...path[step]);
+      if (step === path.length - 1) callbacks.current.onFinish();
+    }, step === 0 ? 0 : STEP_MS - 14);
+    return () => window.clearTimeout(timer);
+  }, [path, step]);
 
   return (
-    <div className="game-snake-layer" aria-hidden="true" ref={layerRef}>
-      {history
-        .map((pos, index) => ({ pos, index }))
-        .reverse()
-        .map(({ pos, index }) => (
+    <div className="game-snake-layer" aria-hidden="true" ref={ref}>
+      {step >= 0 && Array.from({ length: Math.min(BODY_LENGTH, step + 1) }, (_, index) => {
+        const [column, row] = path[step - index] ?? path[0];
+        return (
           <span
             key={index}
-            className={`game-snake-seg game-snake-seg-${index}`}
-            style={toPercent(pos)}
+            className={`game-snake-seg${index === 0 ? ' game-snake-head' : ''}`}
+            style={{
+              left: `${(column / Math.max(columns - 1, 1)) * 100}%`,
+              top: `${(row / Math.max(rows - 1, 1)) * 100}%`,
+              opacity: 1 - index * .095,
+            }}
           />
-        ))}
+        );
+      })}
     </div>
   );
 }

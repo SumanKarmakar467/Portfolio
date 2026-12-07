@@ -1,6 +1,6 @@
 export const certifications = [
   {
-    id: 2,
+    id: 1,
     title: "MERN Stack Development",
     issuer: "Tutedude",
     image: "/certificates/Mern_Stack.png",

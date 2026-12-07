@@ -5,11 +5,8 @@ export default function ScrollProgress() {
   const progress = useScrollProgress();
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-border">
-      <div
-        className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-150 ease-out"
-        style={{ width: `${progress}%` }}
-      />
+    <div className="lunar-progress" aria-hidden="true" style={{ '--progress': Math.min(1, Math.max(0, progress / 100)) }}>
+      <span />
     </div>
   );
 }

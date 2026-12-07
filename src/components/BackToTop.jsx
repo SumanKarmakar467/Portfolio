@@ -22,11 +22,7 @@ export default function BackToTop() {
   }, []);
 
   const scrollToTop = () => {
-    if (window.lenis) {
-      window.lenis.scrollTo(0, { duration: 1.2 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0 });
   };
 
   return (

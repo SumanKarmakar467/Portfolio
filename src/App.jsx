@@ -1,15 +1,14 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+﻿import React, { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
-import CustomCursor from './components/CustomCursor';
-import AuroraBackground from './components/AuroraBackground';
-import VoiceAssistant from './components/VoiceAssistant';
-import useTheme from './hooks/useTheme';
 import useVisitNotifier from './hooks/useVisitNotifier';
 import useSmoothScroll from './hooks/useSmoothScroll';
+import useIntersectionObserver from './hooks/useIntersectionObserver';
 import Hero from './sections/Hero';
+import './Showcase.css';
 
+const VoiceAssistant = lazy(() => import('./components/VoiceAssistant'));
 const About = lazy(() => import('./sections/About'));
 const Experience = lazy(() => import('./sections/Experience'));
 const Projects = lazy(() => import('./sections/Projects'));
@@ -21,91 +20,97 @@ const Certifications = lazy(() => import('./sections/Certifications'));
 const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
 
-const SECTION_FALLBACK = (
-  <div className="flex items-center justify-center py-20">
-    <div className="text-center">
-      <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-      <p className="text-muted">Loading...</p>
-    </div>
-  </div>
-);
-
-export default function App() {
-  const { theme, toggleTheme } = useTheme();
-  useVisitNotifier();
-  useSmoothScroll();
-  const [showDeferredSections, setShowDeferredSections] = useState(false);
-
-  useEffect(() => {
-    let timeoutId;
-    let idleId;
-
-    const revealSections = () => setShowDeferredSections(true);
-
-    if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(revealSections, { timeout: 1600 });
-    } else {
-      timeoutId = window.setTimeout(revealSections, 1000);
-    }
-
-    return () => {
-      if (idleId) {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timeoutId) {
-        window.clearTimeout(timeoutId);
-      }
-    };
-  }, []);
+function DeferredSection({ id, label, children }) {
+  const { ref, hasIntersected } = useIntersectionObserver({
+    threshold: 0,
+    rootMargin: '120px 0px 400px',
+  });
+  const placeholder = <div className="portfolio-section-placeholder" aria-hidden="true" />;
 
   return (
-    <div className={`min-h-screen relative z-0 ${theme}`}>
-      <AuroraBackground theme={theme} />
+    <div id={id} ref={ref} className="portfolio-anchor">
+      {hasIntersected ? (
+        <Suspense fallback={
+          <div className="portfolio-section-placeholder portfolio-section-loading" role="status">
+            Loading {label}…
+          </div>
+        }>
+          {children}
+        </Suspense>
+      ) : placeholder}
+    </div>
+  );
+}
+
+export default function App() {
+  const [projectSearch, setProjectSearch] = useState(null);
+  const [motionPaused, setMotionPaused] = useState(false);
+  useVisitNotifier();
+  useSmoothScroll(!motionPaused);
+
+  useLayoutEffect(() => {
+    const scrollToFragment = () => {
+      const fragment = window.location.hash.slice(1);
+      const target = document.getElementById(fragment)
+        ?? (fragment === 'contact-form' ? document.getElementById('contact') : null);
+      target?.scrollIntoView({ behavior: 'instant' });
+    };
+    scrollToFragment();
+    window.addEventListener('hashchange', scrollToFragment);
+    return () => window.removeEventListener('hashchange', scrollToFragment);
+  }, []);
+
+  const searchProjects = (query) => {
+    setProjectSearch({ query });
+    if (window.location.hash === '#projects') {
+      document.getElementById('projects')?.scrollIntoView();
+    } else {
+      window.location.hash = 'projects';
+    }
+  };
+
+  return (
+    <div className={`portfolio-shell min-h-screen relative z-0 dark${motionPaused ? ' motion-paused' : ''}`}>
       <ScrollProgress />
-      <CustomCursor />
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <Navbar />
 
       <main>
-        <Hero />
-        {showDeferredSections && (
-          <>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <About />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <Experience />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <Projects />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <TechStack />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <GitHubStats />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <LeetCodeStats />
-            </Suspense>
-            <Suspense fallback={null}>
-              <VoiceAssistant />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <Education />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <Certifications />
-            </Suspense>
-            <Suspense fallback={SECTION_FALLBACK}>
-              <Contact />
-            </Suspense>
-            <Suspense fallback={null}>
-              <Footer />
-            </Suspense>
-          </>
-        )}
+        <Hero motionPaused={motionPaused} onToggleMotion={() => setMotionPaused((paused) => !paused)} />
+        <DeferredSection id="projects" label="projects">
+          <Projects projectSearch={projectSearch} motionPaused={motionPaused} />
+        </DeferredSection>
+        <DeferredSection id="experience" label="experience">
+          <Experience />
+        </DeferredSection>
+        <DeferredSection id="about" label="about">
+          <About />
+        </DeferredSection>
+        <DeferredSection id="techstack" label="skills">
+          <TechStack onProjectSearch={searchProjects} />
+        </DeferredSection>
+        <DeferredSection id="github" label="GitHub stats">
+          <GitHubStats motionPaused={motionPaused} />
+        </DeferredSection>
+        <DeferredSection id="leetcode" label="LeetCode stats">
+          <LeetCodeStats motionPaused={motionPaused} />
+        </DeferredSection>
+        <DeferredSection id="education" label="education">
+          <Education />
+        </DeferredSection>
+        <DeferredSection id="certifications" label="certifications">
+          <Certifications />
+        </DeferredSection>
+        <DeferredSection id="contact" label="contact">
+          <Contact />
+        </DeferredSection>
       </main>
 
+      <DeferredSection id="portfolio-footer" label="footer">
+        <Footer />
+      </DeferredSection>
+      <Suspense fallback={null}>
+        <VoiceAssistant />
+      </Suspense>
       <BackToTop />
     </div>
   );

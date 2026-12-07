@@ -1,125 +1,70 @@
-import React, { useEffect, useState } from 'react';
-import ResumePreviewLink from './ResumePreviewLink';
-import ThemeToggle from './ThemeToggle';
+import React, { useEffect, useRef, useState } from 'react';
 import './Navbar.css';
 
-const navItems = [
+const links = [
+  { label: 'Work', href: '#projects' },
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#techstack' },
-  { label: 'GitHub', href: '#github' },
-  { label: 'LeetCode', href: '#leetcode' },
-  { label: 'Education', href: '#education' },
-  { label: 'Certifications', href: '#certifications' },
   { label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbr({ theme, toggleTheme }) {
-  const [scrolled, setScrolled] = useState(false);
+export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
-    let ticking = false;
-
-    const checkScrolled = () => {
-      setScrolled((prev) => {
-        const next = window.scrollY > 24;
-        return prev === next ? prev : next;
-      });
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(checkScrolled);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    const check = () => setScrolled(window.scrollY > 28);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
   }, []);
 
+  const closeOnEscape = (event) => {
+    if (event.key === 'Escape' && open) {
+      setOpen(false);
+      toggleRef.current?.focus();
+    }
+  };
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'navbar-scrolled' : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-4 py-3 sm:py-4">
-        <div className="flex items-center justify-between">
-          <a href="#hero" className="flex min-w-0 items-center">
-            <span className="truncate font-space font-semibold text-base sm:text-lg">Suman Karmakar</span>
+    <header className={`portfolio-nav${scrolled || open ? ' is-scrolled' : ''}`} onKeyDown={closeOnEscape}>
+      <div className="container">
+        <div className="portfolio-nav-row">
+          <a href="#hero" className="portfolio-brand" onClick={() => setOpen(false)}>
+            <i className="lunar-mark" aria-hidden="true" />
+            <span>Suman Karmakar</span>
           </a>
 
-          <nav className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="nav-link text-muted hover:text-primary transition-colors duration-200 font-medium"
-              >
-                {item.label}
-              </a>
-            ))}
-            <ResumePreviewLink className="btn btn-outline text-sm px-4 py-2">
-              Resume
-            </ResumePreviewLink>
-            <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
+          <nav className="portfolio-nav-desktop" aria-label="Main navigation">
+            {links.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}
           </nav>
 
-          <button
-            className="navbar-toggle-btn md:hidden rounded-xl p-2"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-            aria-expanded={open}
-          >
-            <div className="w-6 h-6 flex flex-col justify-center items-center">
-              <span
-                className={`block w-5 h-0.5 bg-text transition-all duration-300 ${
-                  open ? 'rotate-45 translate-y-1' : '-translate-y-1'
-                }`}
-              />
-              <span
-                className={`block w-5 h-0.5 bg-text transition-all duration-300 ${
-                  open ? 'opacity-0' : 'opacity-100'
-                }`}
-              />
-              <span
-                className={`block w-5 h-0.5 bg-text transition-all duration-300 ${
-                  open ? '-rotate-45 -translate-y-1' : 'translate-y-1'
-                }`}
-              />
-            </div>
-          </button>
-        </div>
-
-        <div className={`md:hidden mobile-menu-collapse ${open ? 'is-open' : ''}`}>
-          <div className="navbar-mobile-panel mt-3 rounded-2xl p-3">
-            <nav className="grid gap-2">
-              {navItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-xl px-4 py-3 text-sm font-semibold text-muted transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                </a>
-              ))}
-              <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-3">
-                <ResumePreviewLink
-                  className="btn btn-outline flex-1 justify-center text-sm px-4 py-2"
-                  onClick={() => setOpen(false)}
-                >
-                  Resume
-                </ResumePreviewLink>
-                <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
-              </div>
-            </nav>
+          <div className="portfolio-nav-actions">
+            <a className="lunar-resume" href="/resume.pdf" target="_blank" rel="noopener" aria-label="View résumé">
+              Résumé <span aria-hidden="true">&#8599;</span>
+            </a>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="portfolio-menu-toggle"
+              aria-label={open ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={open}
+              aria-controls={open ? 'portfolio-mobile-nav' : undefined}
+              onClick={() => setOpen((visible) => !visible)}
+            >
+              <span aria-hidden="true">{open ? '×' : '☰'}</span>
+            </button>
           </div>
         </div>
+
+        {open && (
+          <nav id="portfolio-mobile-nav" className="portfolio-nav-mobile" aria-label="Main navigation">
+            {[...links, { label: 'Skills', href: '#techstack' }].map(({ label, href }) => (
+              <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+            ))}
+          </nav>
+        )}
       </div>
     </header>
   );
