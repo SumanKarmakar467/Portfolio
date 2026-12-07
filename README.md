@@ -1,174 +1,44 @@
-# Suman Karmakar Portfolio
+# LUNAR
 
-A modern, responsive portfolio website built with React 18, Vite, and Tailwind CSS. Showcasing MERN Stack development skills with beautiful animations and interactive elements.
+Suman Karmakar’s full-stack developer portfolio. LUNAR uses React, Vite, Tailwind CSS, and CSS custom properties for the Lunar Emerald design.
 
-## Features
+## Run locally
 
-- **Modern Design**: Clean, professional design with dark/light theme support
-- **Responsive**: Fully responsive across all devices and screen sizes
-- **Animations**: Smooth Framer Motion animations and micro-interactions
-- **Performance**: Optimized with lazy loading and code splitting
-- **Accessibility**: WCAG compliant with proper ARIA labels and keyboard navigation
-- **SEO Ready**: Meta tags and Open Graph support for social sharing
-
-## Tech Stack
-
-- **Frontend**: React 18, Vite
-- **Styling**: Tailwind CSS, CSS Custom Properties
-- **Animations**: Framer Motion
-- **Icons**: Custom SVG icons
-- **Fonts**: Google Fonts (Playfair Display, Space Grotesk, DM Sans, JetBrains Mono)
-
-## Dependencies
-
-```json
-{
-  "react": "^18.2.0",
-  "react-dom": "^18.2.0",
-  "framer-motion": "^10.16.0",
-  "react-intersection-observer": "^9.5.3",
-  "react-type-animation": "^3.2.0",
-  "react-countup": "^6.5.3",
-  "react-hot-toast": "^2.4.1",
-  "emailjs-com": "^3.2.0"
-}
+```sh
+npm ci
+npm run dev
 ```
 
-## Getting Started
+`npm run dev` serves the React app and the local versions of the API endpoints. Use `npm run lint` and `npm run build` to check the project. The production build pre-renders the public portfolio into `dist/index.html` and React hydrates the interactive elements. `npm run preview` serves that production bundle.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/suman-karmakar/portfolio.git
-   cd portfolio
-   ```
+## Configure integrations
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+Copy `.env.example` to `.env.local` for development or set the following as private environment variables on Vercel.
 
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
+| Variable | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Enables web contact delivery through Resend |
+| `CONTACT_FROM_EMAIL` | Resend sender address on a verified domain |
+| `CONTACT_TO_EMAIL` | Recipient for contact messages |
+| `ANTHROPIC_API_KEY` | Enables online follow-up answers in the assistant |
+| `DISCORD_WEBHOOK_URL` | Enables generic visit notifications |
+| `UPSTASH_REDIS_REST_URL` | Shared rate-limit storage across Vercel instances |
+| `UPSTASH_REDIS_REST_TOKEN` | Private token for the shared rate-limit store |
 
-4. **Build for production**
-   ```bash
-   npm run build
-   ```
+The contact form can open an email draft without Resend. Featured assistant questions are answered locally from portfolio data. Redis is optional for local development. Without Redis, rate limiting is scoped to each running instance. Configure both Redis settings together for a shared production limit. [Resend send email](https://resend.com/docs/api-reference/emails/send-email) · [Upstash Redis REST API](https://upstash.com/docs/redis/features/restapi)
 
-5. **Preview production build**
-   ```bash
-   npm run preview
-   ```
+Visit notifications, when enabled, carry a generic event. The browser sends no location lookup, device fingerprint, or referrer to the notification endpoint. Contact details go to the configured email delivery service when a visitor submits a message. The assistant can send recent conversation messages to Anthropic for online answers. Voice input uses the browser’s speech recognition service only after the visitor starts it.
 
-## Project Structure
+## Deploy on Vercel
 
-```
-src/
-├── components/          # Reusable UI components
-│   ├── Navbar.jsx      # Fixed navigation with theme toggle
-│   ├── CustomCursor.jsx # Desktop cursor effects
-│   ├── ScrollProgress.jsx # Top progress bar
-│   ├── BackToTop.jsx    # Floating back-to-top button
-│   └── ThemeToggle.jsx  # Dark/light theme switcher
-├── sections/           # Main page sections
-│   ├── Hero.jsx        # Landing section with animated name
-│   ├── About.jsx       # Profile with stats and skills
-│   ├── Projects.jsx    # Featured projects grid
-│   ├── TechStack.jsx   # Technology skills showcase
-│   ├── Education.jsx   # Education timeline
-│   ├── GitHubStats.jsx # GitHub activity and stats
-│   ├── Contact.jsx     # Contact form with EmailJS
-│   └── Footer.jsx      # Site footer with social links
-├── hooks/              # Custom React hooks
-│   ├── useTheme.js     # Theme management
-│   ├── useScrollProgress.js # Scroll tracking
-│   └── useIntersectionObserver.js # Viewport detection
-├── constants/          # Static data
-│   ├── projects.js     # Project portfolio data
-│   ├── techStack.js    # Technology stack data
-│   └── education.js    # Education history data
-└── styles/             # Global styles
-    ├── globals.css     # CSS variables and base styles
-    └── animations.css  # Keyframe animations
-```
+Use the existing Vercel project with the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. Set the private variables for the integrations you enable. The functions under `api/` use the existing Edge runtime. The current canonical URL and sitemap use `https://suman-karmakar.vercel.app/`. [Vercel Edge Runtime](https://vercel.com/docs/functions/runtimes/edge)
 
-## Customization
+## Source map
 
-### Theme Colors
-Update color variables in `src/index.css`:
-
-```css
-:root {
-  --primary: #3b82f6;
-  --secondary: #06b6d4;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --surface: #ffffff;
-  --background: #f9fafb;
-  --border: #e5e7eb;
-}
-```
-
-### Personal Information
-Update personal details in the respective constant files:
-- `src/constants/projects.js` - Your projects
-- `src/constants/techStack.js` - Your tech stack
-- `src/constants/education.js` - Your education
-
-### Contact Form
-Configure EmailJS in `src/sections/Contact.jsx`:
-```javascript
-emailjs.init('YOUR_SERVICE_ID');
-```
-
-### Visit Notifications
-To get notified when someone visits your live portfolio:
-
-1. Copy `.env.example` to `.env`
-2. Set `VITE_VISIT_NOTIFY_ENDPOINT` to your webhook endpoint
-3. Optionally set `VITE_VISIT_NOTIFY_TOKEN` for endpoint verification
-
-Notification payload includes URL, time, referrer, timezone, language, and user-agent.
-
-## Deployment
-
-### Vercel (Recommended)
-1. Connect your GitHub repository to Vercel
-2. Deploy automatically on every push
-3. Custom domain support included
-
-### Netlify
-1. Build command: `npm run build`
-2. Publish directory: `dist`
-3. Deploy with one click
-
-### Manual Deployment
-```bash
-npm run build
-# Upload the 'dist' folder to your hosting provider
-```
-
-## Browser Support
-
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## Author
-
-**Suman Karmakar**
-- Website: [suman-karmakar.dev](https://suman-karmakar.dev)
-- LinkedIn: [linkedin.com/in/suman-karmakar](https://linkedin.com/in/suman-karmakar)
-- GitHub: [github.com/suman-karmakar](https://github.com/suman-karmakar)
-- Email: suman.karmakar@example.com
-
----
-
-Built with ❤️ using React and modern web technologies.
+- `src/index.css` and `src/Showcase.css` define the Lunar Emerald tokens, layout, and shared motion.
+- `src/sections/Hero.jsx`, `src/components/MoonSurface.jsx`, and `src/components/moonScene.js` render the lunar scene and fallback.
+- `src/constants/` contains the portfolio’s projects, experience, education, credentials, and technologies.
+- `src/components/EngineeringPanel.jsx`, `src/hooks/useEngineeringActivity.js`, and `src/sections/activityData.js` support the activity dashboard.
+- `src/components/AssistantLauncher.jsx` loads the assistant on demand. `api/` and `server/http.js` hold the integration endpoints and request safeguards.
+- `public/fonts/` contains Geist and IBM Plex Mono with their open font licenses. The lunar texture source is credited in the footer. [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)
+- `scripts/prerender.js` generates the production HTML from the same React components used by the browser.

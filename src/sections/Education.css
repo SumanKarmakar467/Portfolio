@@ -1,99 +1,10 @@
-.education-path {
-  --path-column: clamp(6.5rem, 26%, 16rem);
-  --path-lane: clamp(2rem, 5vw, 4rem);
-  position: relative;
-  display: grid;
-  gap: 1rem;
-  max-width: 68rem;
-  margin-inline: auto;
-  isolation: isolate;
-}
-
-.education-path::before,
-.education-path::after {
-  position: absolute;
-  top: 2rem;
-  bottom: 3rem;
-  left: calc(var(--path-column) + var(--path-lane) / 2 - 1px);
-  width: 2px;
-  border-radius: 999px;
-  content: '';
-  z-index: -1;
-}
-
-.education-path::before { background: var(--border); }
-.education-path::after {
-  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 35%, var(--border)));
-  box-shadow: 0 0 .8rem color-mix(in srgb, var(--accent) 32%, transparent);
-  transform-origin: top;
-}
-
-.education-stop {
-  display: grid;
-  grid-template-columns: var(--path-column) var(--path-lane) minmax(0, 1fr);
-  align-items: start;
-}
-
-.education-period {
-  padding: 1.55rem 0 0;
-  color: var(--primary);
-  font: 700 clamp(.86rem, 1.55vw, 1.13rem)/1.25 var(--font-main);
-  text-align: right;
-}
-
-.education-node {
-  position: relative;
-  justify-self: center;
-  width: .95rem;
-  aspect-ratio: 1;
-  margin-top: 1.57rem;
-  border: 3px solid var(--background);
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), 0 0 1rem color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-.education-card {
-  padding: clamp(1rem, 2.55vw, 1.85rem);
-  border: 1px solid var(--border);
-  border-radius: .8rem;
-  background: var(--surface);
-  transition: border-color 180ms ease;
-}
-
-.education-card:hover,
-.education-card--featured { border-color: color-mix(in srgb, var(--accent) 48%, var(--border)); }
-
-.education-card--featured {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface) 60%);
-}
-
-.education-card-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .6rem 1rem; }
-.education-card h3 { font-size: clamp(1.15rem, 2.35vw, 1.85rem); line-height: 1.12; letter-spacing: -.045em; }
-.education-institution { margin-top: .5rem; color: var(--text); font-size: .88rem; }
-.education-institution span { padding-inline: .15rem; color: var(--muted); }
-.education-grade { padding: .22rem .5rem; border: 1px solid var(--border); font-size: .73rem; border-radius: .32rem; white-space: nowrap; }
-.education-description, .education-achievements { margin-top: .7rem; color: var(--muted); font-size: .89rem; }
-.education-achievements { display: grid; gap: .35rem; padding: .67rem 0 0 1.12rem; border-top: 1px solid var(--border); list-style: disc; }
-.education-achievements li::marker { color: var(--primary); }
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .portfolio-shell:not(.motion-paused) .education-path::after {
-      animation: education-progress linear both;
-      animation-timeline: view();
-      animation-range: entry 28% exit 60%;
-    }
-  }
-}
-
-@keyframes education-progress { from { transform: scaleY(.06); } to { transform: scaleY(1); } }
-
-@media (max-width: 640px) {
-  .education-path { --path-lane: 1.75rem; }
-  .education-path::before, .education-path::after { left: calc(var(--path-lane) / 2 - 1px); top: .55rem; }
-  .education-stop { grid-template-columns: var(--path-lane) minmax(0, 1fr); row-gap: .4rem; }
-  .education-period { grid-column: 2; grid-row: 1; padding: 0; text-align: left; }
-  .education-node { grid-column: 1; grid-row: 1; margin-top: .02rem; }
-  .education-card { grid-column: 2; }
-}
+.credentials-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.75rem, 5vw, 5rem); }
+.credentials-list { min-width: 0; }
+.credentials-list h3 { font-size: var(--text-h3); letter-spacing: -.04em; margin-bottom: 1rem; }
+.education-entry { padding: .95rem 0; border-top: 1px solid var(--border-subtle); }
+.education-entry .education-period { color: var(--accent-primary); font: 500 var(--text-label)/1.45 var(--font-mono); }
+.education-entry h4 { margin: .28rem 0; color: var(--text-primary); font-size: 1.04rem; }
+.education-entry p, .education-entry details { color: var(--text-secondary); font-size: var(--text-small); }
+.education-entry summary { width: fit-content; cursor: pointer; min-height: 44px; padding-block: .65rem; color: var(--text-primary); }
+.education-entry details ul { padding: .6rem 0 0 1.2rem; list-style: disc; }
+@media (max-width: 730px) { .credentials-grid { grid-template-columns: minmax(0, 1fr); } }

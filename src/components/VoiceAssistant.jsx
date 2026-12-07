@@ -1,300 +1,159 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { certifications } from '../constants/certifications';
 import { education } from '../constants/education';
+import { experience } from '../constants/experience';
 import { projects } from '../constants/projects';
 import { techStack } from '../constants/techStack';
 import './VoiceAssistant.css';
 
-const PROFILE = {
-  name: 'Suman Karmakar',
-  nickname: 'Jerry',
-  role: 'Full Stack Web Developer and MERN Stack Developer',
-  location: 'West Bengal, India',
-  portfolio: 'https://suman-karmakar.vercel.app/',
-  github: 'https://github.com/SumanKarmakar467',
-  githubUsername: 'SumanKarmakar467',
-  leetcode: 'https://leetcode.com/u/suman2k04/',
-  leetcodeUsername: 'suman2k04',
-  linkedin: 'https://www.linkedin.com/in/suman-karmakar-jerry/',
-  email: 'karmakarsuman12138@gmail.com',
-  summary:
-    'Suman builds responsive web applications with React, Node.js, and MongoDB, with a focus on clear UI and practical backend architecture.',
-  strengths: ['Problem Solving', 'Team Collaboration', 'Clean Code', 'Continuous Learning'],
-  stats: ['15+ projects built', '20+ tech skills', '4+ years learning', '4 certificates'],
-};
+const suggestions = ['What projects have you built?', 'Tell me about your experience.', 'What technologies do you use?', 'How can I contact you?'];
+const labels = { frontend: 'Frontend', backend: 'Backend', database: 'Databases and cloud', ai: 'AI tools', tools: 'Developer tools' };
 
-const ALL_SKILLS = Object.values(techStack).flat();
-
-const SYSTEM_PROMPT = `You are Suman Karmakar's portfolio assistant.
-Use the provided facts only. Keep answers helpful, concise, and friendly.
-If a question is outside Suman's portfolio, say you do not have that detail and suggest contacting Suman directly.
-
-Profile:
-${JSON.stringify(PROFILE)}
-
-Projects:
-${JSON.stringify(projects)}
-
-Skills:
-${JSON.stringify(techStack)}
-
-Education:
-${JSON.stringify(education)}
-
-Certifications:
-${JSON.stringify(certifications)}`;
-
-const QUICK_PROMPTS = ['Who is Suman?', 'Skills', 'Projects', 'Education', 'GitHub', 'LeetCode'];
-
-function listNames(items, limit = items.length) {
-  return items.slice(0, limit).map((item) => item.name || item.title).join(', ');
-}
-
-function getStatusLabel(status) {
-  if (status === 'idle') return 'Ready';
-  if (status === 'thinking') return 'Thinking...';
-  return status;
-}
-
-function getPortfolioAnswer(question) {
+function portfolioAnswer(question) {
   const text = question.toLowerCase();
-  const words = text.split(/[^a-z0-9+#.]+/).filter(Boolean);
-  const asksAboutSuman =
-    /\b(who|about|profile|bio|yourself|suman|jerry|work|developer|role)\b/.test(text) ||
-    text.includes('tell me about');
-
-  const projectMatch = projects.find((project) => text.includes(project.title.toLowerCase()));
-  const skillMatch = ALL_SKILLS.find((skill) => text.includes(skill.name.toLowerCase()));
-
-  if (projectMatch) {
-    return `${projectMatch.title}: ${projectMatch.description} Tech used: ${projectMatch.technologies.join(', ')}. GitHub: ${projectMatch.github}. Live: ${projectMatch.live}.`;
+  const project = projects.find(({ title }) => text.includes(title.toLowerCase()));
+  if (project) return `${project.title}: ${project.description} Technologies: ${project.technologies.join(', ')}.`;
+  if (/\b(experience|company|intern|employment)\b/.test(text)) {
+    return experience.map(({ company, role, duration, points }) => `${role} at ${company} (${duration}). ${points.join(' ')}`).join('\n');
   }
-
-  if (skillMatch) {
-    return `${skillMatch.name} is listed in Suman's portfolio skills with a ${skillMatch.level}% proficiency level. His wider stack includes ${listNames(ALL_SKILLS, 12)}.`;
+  if (/\b(projects?|built|apps?)\b/.test(text)) {
+    return projects.filter(({ featured }) => featured).map(({ title, description }) => `${title}: ${description}`).join('\n\n');
   }
-
-  if (/\b(project|projects|portfolio|app|website|work)\b/.test(text)) {
-    const featured = projects.filter((project) => project.featured);
-    return `Suman's portfolio includes ${projects.length} showcased projects. Featured projects are ${featured
-      .map((project) => `${project.title} (${project.technologies.join(', ')})`)
-      .join('; ')}. Other projects include ${projects
-      .filter((project) => !project.featured)
-      .map((project) => project.title)
-      .join(', ')}.`;
+  if (/\b(technolog\w+|stack|skills?|tools?)\b/.test(text)) {
+    return Object.entries(techStack).map(([key, skills]) => `${labels[key]}: ${skills.map(({ name }) => name).join(', ')}.`).join('\n');
   }
-
-  if (/\b(skill|skills|stack|technology|technologies|tech|frontend|backend|database|tool|tools|ai)\b/.test(text)) {
-    return `Suman's skills include frontend: ${listNames(techStack.frontend)}; backend: ${listNames(
-      techStack.backend,
-    )}; databases/cloud: ${listNames(techStack.database)}; AI tools: ${listNames(techStack.ai)}; tools: ${listNames(
-      techStack.tools,
-    )}.`;
-  }
-
-  if (/\b(education|college|school|degree|cgpa|grade|study|studied|b.tech|btech)\b/.test(text)) {
-    return education
-      .map((item) => `${item.degree} from ${item.institution}, ${item.location} (${item.duration}) - ${item.grade}. ${item.description}`)
-      .join(' ');
-  }
-
-  if (/\b(github|repository|repositories|repo|repos|commit|commits)\b/.test(text)) {
-    return `Suman's GitHub username is ${PROFILE.githubUsername}. Profile: ${PROFILE.github}. Featured repository links include ${projects
-      .slice(0, 4)
-      .map((project) => `${project.title}: ${project.github}`)
-      .join('; ')}.`;
-  }
-
-  if (/\b(leetcode|dsa|problem|solving|coding)\b/.test(text)) {
-    return `Suman's LeetCode username is ${PROFILE.leetcodeUsername}. Profile: ${PROFILE.leetcode}. The portfolio also includes a live LeetCode Progress section and his Leet_Code_Matrics dashboard project.`;
-  }
-
-  if (/\b(contact|email|mail|linkedin|location|hire|connect|phone)\b/.test(text)) {
-    return `You can contact Suman by email at ${PROFILE.email}, LinkedIn at ${PROFILE.linkedin}, GitHub at ${PROFILE.github}, or through the Contact section. He is based in ${PROFILE.location}.`;
-  }
-
-  if (/\b(certificate|certification|certifications|course)\b/.test(text)) {
-    return `Suman has ${certifications.length} certifications: ${certifications
-      .map((item) => `${item.title} from ${item.issuer}`)
-      .join('; ')}.`;
-  }
-
-  if (asksAboutSuman || words.length <= 2) {
-    return `${PROFILE.name}, also known as ${PROFILE.nickname}, is a ${PROFILE.role} from ${PROFILE.location}. ${PROFILE.summary} His strengths include ${PROFILE.strengths.join(
-      ', ',
-    )}, and the portfolio highlights ${PROFILE.stats.join(', ')}.`;
-  }
-
+  if (/\b(contact|email|linkedin|hire)\b/.test(text)) return 'Email Suman at karmakarsuman12138@gmail.com, use the contact form, or find him on LinkedIn as Suman Karmakar.';
+  if (/\b(education|degree|college|studied)\b/.test(text)) return education.map((item) => `${item.degree}, ${item.institution} (${item.duration}).`).join('\n');
+  if (/\b(certificates?|certifications?)\b/.test(text)) return certifications.map(({ title, issuer }) => `${title} from ${issuer}.`).join('\n');
+  if (/\b(leetcode|github)\b/.test(text)) return 'Suman’s GitHub username is SumanKarmakar467 and his LeetCode username is suman2k04. Both profiles are linked in Engineering Activity.';
+  if (/\b(who|about|developer|suman)\b/.test(text)) return 'Suman Karmakar is a full-stack developer from West Bengal, India. He builds responsive interfaces, APIs, and database-backed applications.';
   return '';
 }
 
-export default function VoiceAssistant() {
+export default function VoiceAssistant({ onClose }) {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const [status, setStatus] = useState('idle');
-  const [open, setOpen] = useState(false);
-
-  const messagesEndRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, status, open]);
+  const [notice, setNotice] = useState('');
+  const inputRef = useRef(null);
+  const latest = useRef(null);
+  const recognition = useRef(null);
+  const transcript = useRef(null);
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   useEffect(() => {
-    if (!open || messages.length > 0) return;
-    setMessages([
-      {
-        role: 'assistant',
-        content:
-          'Hi, I am Suman portfolio assistant. Ask me about Suman, projects, skills, education, GitHub, LeetCode, certifications, or contact details.',
-      },
-    ]);
-  }, [messages.length, open]);
+    inputRef.current?.focus();
+    return () => {
+      latest.current?.abort();
+      const audio = recognition.current;
+      recognition.current = null;
+      audio?.abort();
+    };
+  }, []);
 
-  const askClaude = async (question) => {
-    if (!question.trim()) return;
+  useEffect(() => {
+    if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
+  }, [messages, status]);
 
-    const userMessage = { role: 'user', content: question.trim() };
-    const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
-    setStatus('thinking');
+  const switchVoice = () => {
+    if (recognition.current) { recognition.current.stop(); return; }
+    if (!SpeechRecognition || latest.current) return;
+    const audio = new SpeechRecognition();
+    recognition.current = audio;
+    audio.lang = document.documentElement.lang || 'en';
+    audio.interimResults = false;
+    audio.onstart = () => { if (recognition.current === audio) setStatus('listening'); };
+    audio.onresult = (event) => {
+      if (recognition.current !== audio) return;
+      setInput((value) => [value, event.results[event.resultIndex][0].transcript].filter(Boolean).join(' ').slice(0, 750));
+      inputRef.current?.focus();
+    };
+    audio.onerror = (event) => {
+      if (recognition.current !== audio) return;
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setNotice('Microphone permission was denied. You can continue by typing.');
+      else if (event.error !== 'aborted') setNotice('Voice input is unavailable right now. You can continue by typing.');
+    };
+    audio.onend = () => {
+      if (recognition.current !== audio) return;
+      recognition.current = null;
+      setStatus('idle');
+    };
+    setNotice('');
+    setStatus('listening');
+    try { audio.start(); }
+    catch {
+      recognition.current = null;
+      setStatus('idle');
+      setNotice('Voice input could not start. You can continue by typing.');
+    }
+  };
 
-    const localAnswer = getPortfolioAnswer(question);
-    if (localAnswer) {
-      window.setTimeout(() => {
-        setMessages((prev) => [...prev, { role: 'assistant', content: localAnswer }]);
-        setStatus('idle');
-      }, 180);
+  const ask = async (raw) => {
+    const content = raw.trim();
+    if (!content || latest.current || recognition.current) return;
+    const next = [...messages, { role: 'user', content }];
+    setMessages(next);
+    setInput('');
+    setNotice('');
+    const local = portfolioAnswer(content);
+    if (local) {
+      setMessages([...next, { role: 'assistant', content: local }]);
       return;
     }
 
+    const controller = new AbortController();
+    latest.current = controller;
+    setStatus('working');
+    const timeout = setTimeout(() => controller.abort(), 14_000);
     try {
+      const recent = next.slice(-5).map((message) => ({ ...message, content: message.content.slice(0, 1000) }));
       const response = await fetch('/api/claude', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system: SYSTEM_PROMPT,
-          messages: nextMessages.slice(-12),
-        }),
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: recent }),
+        signal: controller.signal,
       });
-
-      if (!response.ok) throw new Error('Assistant request failed');
-
-      const data = await response.json();
-      const answer = (data?.text || 'Sorry, I could not generate a response right now.').trim();
-      setMessages((prev) => [...prev, { role: 'assistant', content: answer }]);
-      setStatus('idle');
+      if (!response.ok) throw new Error('Assistant unavailable');
+      const { text } = await response.json();
+      if (typeof text !== 'string' || !text.trim()) throw new Error('Empty assistant response');
+      setMessages([...next, { role: 'assistant', content: text }]);
     } catch {
-      const fallbackAnswer =
-        'I can answer from Suman portfolio data about his profile, projects, skills, education, GitHub, LeetCode, certifications, and contact details. For anything else, please contact Suman directly.';
-      setMessages((prev) => [...prev, { role: 'assistant', content: fallbackAnswer }]);
-      setStatus('idle');
+      if (latest.current !== controller) return;
+      setMessages([...next, { role: 'assistant', content: 'The online assistant is temporarily unavailable. Try asking about projects, experience, skills, or contact details.' }]);
+    } finally {
+      clearTimeout(timeout);
+      if (latest.current === controller) {
+        latest.current = null;
+        setStatus('idle');
+      }
     }
   };
 
-  const handleSend = async (event) => {
-    event.preventDefault();
-    const question = input.trim();
-    if (!question || status === 'thinking') return;
-    setInput('');
-    await askClaude(question);
-  };
-
-  const orbClass = status === 'thinking' ? 'orb-thinking' : 'orb-idle';
-
   return (
-    <>
-      <button
-        type="button"
-        className={`voice-launcher ${orbClass}`}
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label="Open AI Assistant"
-      >
-        <span className="voice-launcher-core">AI</span>
-        <span className="voice-launcher-ring" />
-      </button>
-
-      {open && (
-        <div className="voice-panel-wrapper">
-          <div className="voice-panel">
-            <div className="voice-panel-glow" />
-            <div className="voice-header">
-              <div>
-                <p className="voice-kicker">Portfolio Intelligence</p>
-                <h3>AI Assistant</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="voice-close"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="voice-status-card">
-              <div>
-                <span className="voice-status-label">Text Assistant</span>
-                <strong>{getStatusLabel(status)}</strong>
-              </div>
-              <span className={`voice-status-dot is-${status}`} />
-            </div>
-
-            <div className="voice-quick-grid">
-              {QUICK_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => askClaude(prompt)}
-                  className="voice-quick"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            <div className="voice-messages">
-              {messages.length === 0 && (
-                <div className="voice-empty">
-                  <span>Ask about Suman, projects, skills, education, or contact.</span>
-                </div>
-              )}
-              {messages.map((msg, idx) => (
-                <div
-                  key={`${msg.role}-${idx}`}
-                  className={`voice-message ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`}
-                >
-                  {msg.content}
-                  <span className="voice-message-time">Now</span>
-                </div>
-              ))}
-              {status === 'thinking' && (
-                <div className="voice-message is-assistant is-typing">
-                  <span className="voice-typing-dots">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            <form onSubmit={handleSend} className="voice-form">
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask here..."
-                className="voice-input"
-              />
-              <button type="submit" className="voice-send" disabled={status === 'thinking' || !input.trim()}>
-                Send
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-    </>
+    <aside id="portfolio-assistant" className="voice-panel" aria-labelledby="assistant-heading"
+      onKeyDown={(event) => { if (event.key === 'Escape') onClose(); }}>
+      <header className="assistant-header">
+        <h2 id="assistant-heading">Portfolio assistant</h2>
+        <button type="button" className="showcase-button" aria-label="Close assistant" onClick={onClose}>×</button>
+      </header>
+      {messages.length === 0 && <div className="assistant-suggestions">{suggestions.map((question) => (
+        <button type="button" key={question} onClick={() => ask(question)} disabled={status !== 'idle'}>{question}</button>
+      ))}</div>}
+      <div className="assistant-transcript" role="log" aria-label="Conversation" ref={transcript}>
+        {messages.map(({ role, content }, index) => (
+          <p key={index} data-role={role}><span>{role === 'user' ? 'You' : 'LUNAR'}</span>{content}</p>
+        ))}
+      </div>
+      <p className="assistant-status" role="status">{notice || (status === 'working' ? 'Working on your question…' : status === 'listening' ? 'Listening…' : '')}</p>
+      <form className="assistant-form" onSubmit={(event) => { event.preventDefault(); ask(input); }}>
+        <label className="sr-only" htmlFor="assistant-question">Your question</label>
+        <input id="assistant-question" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} maxLength={750} placeholder="Ask about this portfolio" />
+        {SpeechRecognition && <button type="button" className="showcase-button assistant-mic" aria-label={status === 'listening' ? 'Stop recording' : 'Start voice input'}
+          aria-pressed={status === 'listening'} disabled={status === 'working'} onClick={switchVoice}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8" /></svg>
+        </button>}
+        <button type="submit" className="showcase-button showcase-button--primary" disabled={status !== 'idle' || !input.trim()}>Send</button>
+      </form>
+    </aside>
   );
 }

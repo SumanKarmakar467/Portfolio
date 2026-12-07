@@ -1,116 +1,85 @@
-﻿import React, { lazy, Suspense, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
+import AssistantLauncher from './components/AssistantLauncher';
 import useVisitNotifier from './hooks/useVisitNotifier';
-import useSmoothScroll from './hooks/useSmoothScroll';
-import useIntersectionObserver from './hooks/useIntersectionObserver';
 import Hero from './sections/Hero';
+import About from './sections/About';
+import Experience from './sections/Experience';
+import Projects from './sections/Projects';
+import TechStack from './sections/TechStack';
+import GitHubStats from './sections/GitHubStats';
+import LeetCodeStats from './sections/LeetCodeStats';
+import Education from './sections/Education';
+import Certifications from './sections/Certifications';
+import Contact from './sections/Contact';
+import Footer from './sections/Footer';
+import SectionHeading from './components/SectionHeading';
+import { projects } from './constants/projects';
+import { techStack } from './constants/techStack';
+import { certifications } from './constants/certifications';
 import './Showcase.css';
-
-const VoiceAssistant = lazy(() => import('./components/VoiceAssistant'));
-const About = lazy(() => import('./sections/About'));
-const Experience = lazy(() => import('./sections/Experience'));
-const Projects = lazy(() => import('./sections/Projects'));
-const TechStack = lazy(() => import('./sections/TechStack'));
-const GitHubStats = lazy(() => import('./sections/GitHubStats'));
-const LeetCodeStats = lazy(() => import('./sections/LeetCodeStats'));
-const Education = lazy(() => import('./sections/Education'));
-const Certifications = lazy(() => import('./sections/Certifications'));
-const Contact = lazy(() => import('./sections/Contact'));
-const Footer = lazy(() => import('./sections/Footer'));
-
-function DeferredSection({ id, label, children }) {
-  const { ref, hasIntersected } = useIntersectionObserver({
-    threshold: 0,
-    rootMargin: '120px 0px 400px',
-  });
-  const placeholder = <div className="portfolio-section-placeholder" aria-hidden="true" />;
-
-  return (
-    <div id={id} ref={ref} className="portfolio-anchor">
-      {hasIntersected ? (
-        <Suspense fallback={
-          <div className="portfolio-section-placeholder portfolio-section-loading" role="status">
-            Loading {label}…
-          </div>
-        }>
-          {children}
-        </Suspense>
-      ) : placeholder}
-    </div>
-  );
-}
 
 export default function App() {
   const [projectSearch, setProjectSearch] = useState(null);
   const [motionPaused, setMotionPaused] = useState(false);
   useVisitNotifier();
-  useSmoothScroll(!motionPaused);
 
-  useLayoutEffect(() => {
-    const scrollToFragment = () => {
-      const fragment = window.location.hash.slice(1);
-      const target = document.getElementById(fragment)
-        ?? (fragment === 'contact-form' ? document.getElementById('contact') : null);
-      target?.scrollIntoView({ behavior: 'instant' });
-    };
-    scrollToFragment();
-    window.addEventListener('hashchange', scrollToFragment);
-    return () => window.removeEventListener('hashchange', scrollToFragment);
+  useEffect(() => {
+    const fragment = window.location.hash.slice(1);
+    document.getElementById(fragment)?.scrollIntoView({ behavior: 'instant' });
   }, []);
 
-  const searchProjects = (query) => {
-    setProjectSearch({ query });
-    if (window.location.hash === '#projects') {
-      document.getElementById('projects')?.scrollIntoView();
-    } else {
-      window.location.hash = 'projects';
-    }
+  const searchProjects = (query, technology = true) => {
+    setProjectSearch({ query, technology });
+    if (window.location.hash === '#projects') document.getElementById('projects')?.scrollIntoView();
+    else window.location.hash = 'projects';
   };
 
   return (
-    <div className={`portfolio-shell min-h-screen relative z-0 dark${motionPaused ? ' motion-paused' : ''}`}>
-      <ScrollProgress />
+    <div className={`portfolio-shell${motionPaused ? ' motion-paused' : ''}`}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <div className="lunar-backdrop" aria-hidden="true" />
       <Navbar />
+      <ScrollProgress />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero motionPaused={motionPaused} onToggleMotion={() => setMotionPaused((paused) => !paused)} />
-        <DeferredSection id="projects" label="projects">
-          <Projects projectSearch={projectSearch} motionPaused={motionPaused} />
-        </DeferredSection>
-        <DeferredSection id="experience" label="experience">
-          <Experience />
-        </DeferredSection>
-        <DeferredSection id="about" label="about">
-          <About />
-        </DeferredSection>
-        <DeferredSection id="techstack" label="skills">
-          <TechStack onProjectSearch={searchProjects} />
-        </DeferredSection>
-        <DeferredSection id="github" label="GitHub stats">
-          <GitHubStats motionPaused={motionPaused} />
-        </DeferredSection>
-        <DeferredSection id="leetcode" label="LeetCode stats">
-          <LeetCodeStats motionPaused={motionPaused} />
-        </DeferredSection>
-        <DeferredSection id="education" label="education">
-          <Education />
-        </DeferredSection>
-        <DeferredSection id="certifications" label="certifications">
-          <Certifications />
-        </DeferredSection>
-        <DeferredSection id="contact" label="contact">
-          <Contact />
-        </DeferredSection>
+        <section className="highlights" aria-labelledby="highlights-heading">
+          <div className="container highlights-inner">
+            <h2 id="highlights-heading">Engineering<br />highlights</h2>
+            <a href="#projects"><strong>{projects.length}</strong> Selected projects</a>
+            <a href="#techstack"><strong>{Object.values(techStack).flat().length}</strong> Technologies</a>
+            <a href="#certifications"><strong>{certifications.length}</strong> Credentials</a>
+          </div>
+        </section>
+        <About />
+        <Projects projectSearch={projectSearch} />
+        <Experience />
+        <TechStack onProjectSearch={searchProjects} />
+        <section id="activity" className="portfolio-anchor showcase-section" aria-labelledby="activity-heading">
+          <div className="container">
+            <SectionHeading id="activity-heading" label="// Engineering activity" title="Beyond the projects." />
+            <div className="engineering-grid">
+              <GitHubStats motionPaused={motionPaused} />
+              <LeetCodeStats motionPaused={motionPaused} />
+            </div>
+          </div>
+        </section>
+        <section className="showcase-section" aria-labelledby="credentials-heading">
+          <div className="container">
+            <SectionHeading id="credentials-heading" label="// Education and credentials" title="What I’ve studied." />
+            <div className="credentials-grid">
+              <Education />
+              <Certifications />
+            </div>
+          </div>
+        </section>
+        <Contact />
       </main>
-
-      <DeferredSection id="portfolio-footer" label="footer">
-        <Footer />
-      </DeferredSection>
-      <Suspense fallback={null}>
-        <VoiceAssistant />
-      </Suspense>
+      <Footer />
+      <AssistantLauncher />
       <BackToTop />
     </div>
   );

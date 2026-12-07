@@ -21,7 +21,12 @@ const fragment = `
   void main() {
     vec2 xy = (plane - disk) * scale;
     float radius = dot(xy, xy);
-    if (radius >= 1.0) discard;
+    if (radius >= 1.0) {
+      float rimGlow = (1.0 - smoothstep(1.0, 1.095, radius)) * smoothstep(.1, .85, xy.y) * .12;
+      if (rimGlow < .001) discard;
+      gl_FragColor = vec4(vec3(.85), rimGlow);
+      return;
+    }
     vec3 normal = vec3(xy, sqrt(1.0 - radius));
     vec2 uv = vec2(
       fract(0.5 + (atan(normal.x, normal.z) + yaw) / 6.283185),
@@ -32,11 +37,11 @@ const fragment = `
     float dx = texture2D(relief, uv + vec2(.002, 0.)).r - texture2D(relief, uv - vec2(.002, 0.)).r;
     float dy = texture2D(relief, uv + vec2(0., .003)).r - texture2D(relief, uv - vec2(0., .003)).r;
     vec3 slope = normalize(normal + vec3(-dx, dy, 0.0) * terrain);
-    vec3 sun = normalize(vec3(.15, .70, -.69));
+    vec3 sun = normalize(vec3(.09, .62, -.80));
     float light = max(dot(slope, sun), 0.0);
-    float edge = pow(1.0 - normal.z, 5.0) * max(dot(normal, sun), 0.0);
-    float shade = ground * (.07 + 1.86 * pow(light, .76)) + edge * .13;
-    gl_FragColor = vec4(shade * vec3(.92, .96, 1.02), 1.0 - smoothstep(.985, 1.0, radius));
+    float edge = pow(1.0 - normal.z, 4.0) * max(dot(normal, sun), 0.0);
+    float shade = ground * (.058 + 2.45 * pow(light, .66)) + edge * .29;
+    gl_FragColor = vec4(vec3(shade), 1.0 - smoothstep(.985, 1.0, radius));
   }
 `;
 
@@ -69,14 +74,15 @@ const terrainFragment = `
   varying vec3 slope;
 
   void main() {
-    vec3 sunlight = normalize(vec3(.58, .36, -.64));
+    vec3 sunlight = normalize(vec3(.57, .23, .79));
     vec2 uv = fract(ground.xz * vec2(.13, .085) + vec2(.52, .31));
     float dust = texture2D(albedo, uv).r;
+    float grain = texture2D(albedo, fract(uv * 12.2)).r;
     float sun = max(dot(normalize(slope), sunlight), 0.0);
-    float facing = smoothstep(.01, .78, sun);
+    float facing = smoothstep(.035, .65, sun);
     float distanceFog = smoothstep(8.0, 53.0, ground.z);
-    float color = (.018 + facing * (.14 + dust * .51)) * (1.0 - distanceFog * .38);
-    gl_FragColor = vec4(color * vec3(.86, .91, 1.0), 1.0);
+    float color = (.009 + facing * (.15 + dust * .48 + grain * .24)) * (1.0 - distanceFog * .31);
+    gl_FragColor = vec4(vec3(color), 1.0);
   }
 `;
 
@@ -212,7 +218,7 @@ export function createMoonScene(gl, surface, elevation) {
       gl.enableVertexAttribArray(point);
       gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
       gl.uniform1f(yaw, angle);
-      gl.uniform2f(disk, (narrow ? .17 : .34) + x * .055, (narrow ? -.19 : -.095) - (1 - progress) * .49 + y * .045 + scroll * .24);
+      gl.uniform2f(disk, (narrow ? .24 : .40) + x * .027, (narrow ? -.31 : -.29) - (1 - progress) * .46 + y * .023 + scroll * .17);
       gl.uniform2f(scale, aspect / size, 1 / size);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disableVertexAttribArray(point);
@@ -224,7 +230,7 @@ export function createMoonScene(gl, surface, elevation) {
       gl.enableVertexAttribArray(normal);
       gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 24, 0);
       gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 24, 12);
-      gl.uniform2f(camera, x * .13 + Math.sin(angle * 1.4) * .13, y * .095 - scroll * .32);
+      gl.uniform2f(camera, x * .08 + Math.sin(angle * 1.4) * .04, y * .055 - scroll * .17);
       gl.uniform1f(aspectUniform, aspect);
       gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
       gl.disableVertexAttribArray(position);

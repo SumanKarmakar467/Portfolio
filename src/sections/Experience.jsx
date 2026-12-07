@@ -3,36 +3,28 @@ import { experience } from '../constants/experience';
 import SectionHeading from '../components/SectionHeading';
 import './Experience.css';
 
-const joiningDate = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 export default function Experience() {
   return (
-    <section className="section showcase-section experience-section" aria-labelledby="experience-heading">
+    <section id="experience" className="portfolio-anchor showcase-section" aria-labelledby="experience-heading">
       <div className="container">
-        <SectionHeading id="experience-heading" title="Experience" />
-        <div className="experience-list">
+        <SectionHeading id="experience-heading" label="// Professional journey" title="Experience." />
+        <ol className="experience-timeline">
           {experience.map((job) => (
-            <article key={job.id} className={`experience-card entrance-card${job.current ? ' experience-card--current' : ''}`}>
-              <div className="experience-identity">
-                {job.current && <p className="experience-current"><span aria-hidden="true" /> Current role</p>}
-                <h3>{job.company}</h3>
-                <p className="experience-role">{job.role}</p>
-                <p className="experience-meta">
-                  {job.joined ? (
-                    <>Joined <time dateTime={job.joined}>{joiningDate.format(new Date(`${job.joined}-01T00:00:00Z`))}</time></>
-                  ) : job.duration}
-                  <span aria-hidden="true">&middot;</span>{job.location}
-                </p>
+            <li key={job.id} className="experience-entry entrance-card">
+              <div className="experience-meta">
+                <p>{job.duration}</p><p>{job.location}</p>
+                {job.current && <span className="experience-current"><i aria-hidden="true" />Current role</span>}
               </div>
-
-              <ul className="experience-responsibilities" aria-label="Responsibilities">
-                {job.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </article>
+              <div>
+                <h3>{job.role}</h3>
+                <p className="experience-company">{job.company}</p>
+                <ul aria-label="Responsibilities">
+                  {job.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

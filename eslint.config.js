@@ -26,7 +26,7 @@ export default [
     rules: { 'react-refresh/only-export-components': ['warn', { allowConstantExport: true }] },
   },
   {
-    files: ['api/**/*.js', '*.config.js'],
+    files: ['api/**/*.js', 'server/**/*.js', 'scripts/**/*.js', '*.config.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ]

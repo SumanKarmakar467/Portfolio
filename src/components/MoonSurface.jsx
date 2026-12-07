@@ -23,7 +23,9 @@ export default function MoonSurface({ paused, view }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const state = controller.current;
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, powerPreference: 'low-power' });
+    const gl = canvas.getContext('webgl', {
+      alpha: true, premultipliedAlpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true,
+    });
     if (!gl) return undefined;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +51,7 @@ export default function MoonSurface({ paused, view }) {
         canvas.height = height;
       }
       const still = motion.matches || state.paused;
-      const progress = still ? 1 : 1 - (1 - Math.min(elapsed / 4700, 1)) ** 3;
+      const progress = still ? 1 : 1 - (1 - Math.min(elapsed / 2400, 1)) ** 3;
       scene.draw({ angle: -.07 + elapsed * .000021, progress, x, y, scroll });
     };
 
@@ -70,7 +72,7 @@ export default function MoonSurface({ paused, view }) {
       if (scene && visible && !state.paused && !motion.matches && !document.hidden) {
         frame = window.requestAnimationFrame(tick);
       } else if (scene && (motion.matches || state.paused)) {
-        if (state.paused) elapsed = Math.max(elapsed, 4700);
+        if (state.paused) elapsed = Math.max(elapsed, 2400);
         x = 0;
         y = 0;
         scroll = 0;
@@ -80,6 +82,7 @@ export default function MoonSurface({ paused, view }) {
 
     const start = () => {
       if (!maps || gl.isContextLost() || disposed) return;
+      elapsed = Math.max(elapsed, performance.now() - (view.current.started ?? performance.now()) - 400);
       scene = createMoonScene(gl, ...maps);
       if (scene) {
         paint();
@@ -110,7 +113,7 @@ export default function MoonSurface({ paused, view }) {
     state.refresh = refresh;
 
     Promise.all([
-      loadImage('/lunar-surface.jpg'),
+      loadImage('/lunar-surface.webp').catch(() => loadImage('/lunar-surface.jpg')),
       loadImage('/lunar-elevation.jpg').catch(() => null),
     ]).then((images) => { maps = images; start(); }).catch(() => {
       // The static image stays visible if the surface texture cannot load.

@@ -1,7 +1,7 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import GameSnake from './GameSnake';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './ActivityCalendar.css';
 
+const GameSnake = lazy(() => import('./GameSnake'));
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'short' });
 const arrows = {
@@ -18,7 +18,7 @@ function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
   const [focused, setFocused] = useState(null);
   const [activeDate, setActiveDate] = useState(null);
   const [eaten, setEaten] = useState(() => new Set());
-  const [game, setGame] = useState({ mode: 'playing', run: 0 });
+  const [game, setGame] = useState({ mode: 'showing', run: 0 });
   const [reduced, setReduced] = useState(() => window.matchMedia(MOTION_QUERY).matches);
   const scrollRef = useRef(null);
   const targetKey = useMemo(() => weeks.flatMap((week, column) => (
@@ -78,14 +78,14 @@ function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
 
           <div className="activity-calendar-grid" onKeyDown={navigate}>
             {!reduced && targets.length > 0 && game.mode !== 'showing' && (
-              <GameSnake
+              <Suspense fallback={null}><GameSnake
                 key={game.run}
                 columns={weeks.length}
                 targets={targets}
                 paused={motionPaused}
                 onVisit={visit}
                 onFinish={() => setGame((current) => ({ ...current, mode: 'finished' }))}
-              />
+              /></Suspense>
             )}
             {weeks.map((week, weekIndex) => (
               <div className="activity-calendar-week" key={week[0]?.date ?? weekIndex}>
@@ -140,8 +140,8 @@ export default function ActivityReport({
   return (
     <article className="activity-report">
       <header className="activity-report-header">
-        <h3>{title}</h3>
-        <select value={monthFilter} onChange={(event) => onMonthChange(event.target.value)} aria-label={`Filter ${activityName} by month`}>
+        <h4>{title}</h4>
+        <select value={monthFilter} disabled={!available} onChange={(event) => onMonthChange(event.target.value)} aria-label={`Filter ${activityName} by month`}>
           {months.map((month) => <option key={month} value={month}>{month === 'all' ? 'Last 12 months' : month}</option>)}
         </select>
       </header>
@@ -154,7 +154,7 @@ export default function ActivityReport({
         </p>
       )}
 
-      {available && (
+      {available && weeks.length > 0 && (
         <dl className="activity-report-metrics">
           {metrics.map(({ label, value }) => (
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>

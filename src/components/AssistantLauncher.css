@@ -1,0 +1,15 @@
+.voice-launcher {
+  position: fixed; z-index: 51; inset: auto clamp(.8rem, 3vw, 1.8rem) 1.25rem auto;
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  color: var(--accent-primary); background: var(--bg-surface); border: 1px solid var(--border-default);
+}
+.voice-launcher:is(:hover, [aria-expanded="true"]) { background: var(--accent-muted); border-color: var(--accent-border); }
+.voice-panel {
+  position: fixed; z-index: 52; inset: auto clamp(.8rem, 3vw, 1.8rem) 4.8rem auto;
+  width: min(calc(100% - 1.6rem), 27rem); max-height: calc(100dvh - 6rem);
+  overflow: auto; overscroll-behavior: contain;
+  padding: 1rem; border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+  background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 12px 36px #0008;
+}
+.portfolio-shell .back-to-top-btn { left: auto; right: clamp(.8rem, 3vw, 1.8rem); bottom: 4.8rem; width: 44px; height: 44px; }
+@media (max-width: 650px) { .portfolio-shell .back-to-top-btn { left: .8rem; right: auto; bottom: 1.25rem; } }

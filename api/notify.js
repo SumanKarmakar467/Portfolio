@@ -1,41 +1,19 @@
-export const config = {
-  runtime: 'edge',
-};
+import { json, limitRequests, post, reject } from '../server/http.js';
 
-export default async function handler(req) {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'content-type': 'application/json' },
-    });
-  }
+export const config = { runtime: 'edge' };
 
-  try {
-    const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+export default post(512, async (body, request) => {
+  if (body.event !== 'portfolio.visit' || Object.keys(body).length !== 1) reject(400, 'Unsupported event.');
+  const webhook = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhook) return new Response(null, { status: 204 });
+  await limitRequests(request, 'visit', 1, 30, 3600);
 
-    if (!webhookUrl) {
-      throw new Error('Missing DISCORD_WEBHOOK_URL');
-    }
-
-    const body = await req.json();
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Discord webhook failed with status ${response.status}`);
-    }
-
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      status: 500,
-      headers: { 'content-type': 'application/json' },
-    });
-  }
-}
+  const response = await fetch(webhook, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ content: 'A visitor opened the LUNAR portfolio.', allowed_mentions: { parse: [] } }),
+    signal: AbortSignal.timeout(3500),
+  });
+  if (!response.ok) reject(502, 'The visit notifier is unavailable.');
+  return json({ ok: true });
+});
