@@ -1,10 +1,8 @@
 .contact-section { position: relative; isolation: isolate; overflow: clip; }
 .contact-section::before {
-  position: absolute; z-index: -1; top: 1rem; right: var(--page-gutter); content: '';
-  width: clamp(9rem, 18vw, 17rem); aspect-ratio: 1; border-radius: 50%;
-  background: url('/lunar-fallback.jpg') center/cover; filter: grayscale(1);
-  background-image: image-set(url('/lunar-fallback.webp') type('image/webp'), url('/lunar-fallback.jpg') type('image/jpeg'));
-  mask-image: radial-gradient(ellipse at 72% 43%, transparent 48%, #000 58%); opacity: .16; pointer-events: none;
+  position: absolute; z-index: -1; inset: 0; content: '';
+  background: radial-gradient(ellipse at 92% 12%, var(--accent-wash), transparent 48%);
+  pointer-events: none;
 }
 .contact-accent { color: var(--accent-primary); }
 .contact-section .showcase-heading h2 { max-width: 19ch; }
@@ -12,7 +10,7 @@
 .contact-handshake { overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); }
 .handshake-stage { position: relative; isolation: isolate; aspect-ratio: 1.7; overflow: hidden; background: #080909; }
 .handshake-photos, .handshake-frame { position: absolute; inset: 0; }
-.handshake-frame { opacity: 0; background: url('/lunar-handshake.jpg') 0 55%/400% auto no-repeat; filter: grayscale(1); animation: handshake-approach 3s ease-in-out both; }
+.handshake-frame { opacity: 0; background: url('/contact-handshake.jpg') 0 55%/400% auto no-repeat; filter: grayscale(1); animation: handshake-approach 3s ease-in-out both; }
 .handshake-frame--1 { background-position: 33.333% 55%; animation-name: handshake-clasp; }
 .handshake-frame--2 { background-position: 66.667% 55%; animation-name: handshake-down; }
 .handshake-frame--3 { background-position: 100% 55%; animation-name: handshake-up; }

@@ -3,8 +3,20 @@ import ActivityReport from './ActivityCalendar';
 import { activityLevel, activityWeeks, graphMetrics, recentMonths } from '../sections/activityData';
 import './EngineeringPanel.css';
 
+function PlatformIcon({ platform }) {
+  if (platform === 'github') {
+    return <svg viewBox="0 0 19 19" width="23" height="23" aria-hidden="true"><use href="/icons.svg#github-icon" /></svg>;
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3 6 11a4 4 0 0 0 0 6l2.4 2.4a4 4 0 0 0 5.6 0l2-2M11 8h4.5m-5 5h9" />
+    </svg>
+  );
+}
+
 export default function EngineeringPanel({
-  id, title, profileUrl, numbers, counts, activityName, metricLabel, working, motionPaused,
+  id, title, username, profileUrl, numbers, counts, activityName, metricLabel, working, motionPaused,
 }) {
   const [month, setMonth] = useState('all');
   const [months, setMonths] = useState(['all']);
@@ -13,10 +25,13 @@ export default function EngineeringPanel({
   const unavailable = working.failed || working.data?.partial;
 
   return (
-    <article id={id} ref={working.ref} className="portfolio-anchor engineering-panel" aria-labelledby={`${id}-heading`}>
+    <article id={id} ref={working.ref} className="portfolio-anchor engineering-panel entrance-card" aria-labelledby={`${id}-heading`}>
       <div className="engineering-panel-header">
-        <h3 id={`${id}-heading`}>{title}</h3>
-        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-link">Profile <span aria-hidden="true">↗</span></a>
+        <div className="engineering-identity">
+          <span className="engineering-platform" aria-hidden="true"><PlatformIcon platform={id} /></span>
+          <div><h3 id={`${id}-heading`}>{title}</h3><p>@{username}</p></div>
+        </div>
+        <a href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${title} profile`} className="showcase-button engineering-profile">Profile <span aria-hidden="true">↗</span></a>
       </div>
       {working.loading && !working.data ? (
         <div className="engineering-loading" role="status"><span className="sr-only">Loading {title} activity…</span><span aria-hidden="true" /></div>

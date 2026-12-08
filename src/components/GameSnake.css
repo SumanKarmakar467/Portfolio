@@ -1,24 +1,10 @@
-.game-snake-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
-.game-snake-seg {
+.game-snake-layer {
+  --snake-margin: 6px;
   position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  transform: translate(-50%, -50%);
-  background: #f03229;
-  transition: left 100ms linear, top 100ms linear;
-}
-.game-snake-head {
-  z-index: 2;
-  background: #ff5148;
-  box-shadow: 0 0 .5rem #ff5148b0;
-}
-.game-snake-head::after {
-  position: absolute;
-  inset: 2px 2px auto auto;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #ffe1df;
-  content: '';
+  inset: calc(-1 * var(--snake-margin));
+  width: calc(100% + 2 * var(--snake-margin));
+  height: calc(100% + 2 * var(--snake-margin));
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #000b);
 }

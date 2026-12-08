@@ -26,26 +26,30 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-primary: #050505;
-    --bg-secondary: #0A0C0D;
-    --bg-surface: #101315;
-    --bg-elevated: #191D20;
-    --bg-hover: #15191B;
-    --text-primary: #EDEFF2;
-    --text-secondary: #8B949E;
-    --text-muted: #6B737C;
-    --text-inverse: #050505;
-    --accent-primary: #78E6AD;
-    --accent-hover: #4ABF88;
-    --accent-muted: #142A21;
-    --accent-border: rgba(120, 230, 173, 0.24);
-    --accent-glow: rgba(120, 230, 173, 0.08);
-    --border-default: #292E32;
+    --bg-primary: #080914;
+    --bg-secondary: #0e1020;
+    --bg-surface: #141629;
+    --bg-elevated: #1b1c34;
+    --bg-hover: #20213b;
+    --text-primary: #f3efff;
+    --text-secondary: #abaac6;
+    --text-strong: #cdcae1;
+    --text-muted: #8787a6;
+    --text-inverse: #080914;
+    --accent-primary: #c6b2fb;
+    --accent-hover: #a58af4;
+    --accent-muted: #27213e;
+    --accent-wash: #201736;
+    --accent-grid: #c6b2fb17;
+    --accent-border: #c6b2fb47;
+    --accent-glow: #ad86f31a;
+    --border-default: #2c2d48;
     --border-subtle: rgba(255, 255, 255, 0.07);
     --border-hover: rgba(255, 255, 255, 0.20);
-    --success: #78E6AD;
+    --success: #82d6b4;
     --warning: #E5B86A;
     --error: #F07878;
+    --soft-shadow: #0007;
     --container-max: 1320px;
     --container-narrow: 1080px;
     --page-gutter: clamp(20px, 5vw, 80px);
@@ -91,6 +95,34 @@
     --ease-smooth: var(--ease-standard);
   }
 
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg-primary: #f4f9fe;
+    --bg-secondary: #eaf3fb;
+    --bg-surface: #fcfdff;
+    --bg-elevated: #ddebf8;
+    --bg-hover: #e1effb;
+    --text-primary: #142b43;
+    --text-secondary: #3c556c;
+    --text-strong: #2c465e;
+    --text-muted: #4c647a;
+    --text-inverse: #fbfdff;
+    --accent-primary: #175b93;
+    --accent-hover: #124a78;
+    --accent-muted: #dceffc;
+    --accent-wash: #cfe7fb;
+    --accent-grid: #246a9c22;
+    --accent-border: #2d75ad66;
+    --accent-glow: #4290cb23;
+    --border-default: #b9ccdf;
+    --border-subtle: #294c6b24;
+    --border-hover: #80a5c3;
+    --success: #106747;
+    --warning: #8d570e;
+    --error: #ad2636;
+    --soft-shadow: #214d792b;
+  }
+
   body {
     background: var(--bg-primary);
     color: var(--text-primary);
@@ -107,5 +139,13 @@
 
   @media (prefers-reduced-motion: no-preference) {
     html:has(.portfolio-shell:not(.motion-paused)) { scroll-behavior: smooth; }
+  }
+
+  @media (max-width: 720px) {
+    :root {
+      --nav-height: 64px;
+      --page-gutter: clamp(16px, 4.7vw, 28px);
+      --text-h2: clamp(1.9rem, 7.6vw, 2.75rem);
+    }
   }
 }

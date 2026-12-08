@@ -26,7 +26,7 @@ export default function GitHubStats({ motionPaused }) {
   const working = useEngineeringActivity('lunar-github-v2', loadGitHub);
   const { counts, profile } = working.data ?? {};
   const total = counts && recentDays().reduce((sum, day) => sum + (counts[calendarDate(day)] ?? 0), 0);
-  return <EngineeringPanel id="github" title="GitHub" profileUrl={`https://github.com/${username}`}
+  return <EngineeringPanel id="github" title="GitHub" username={username} profileUrl={`https://github.com/${username}`}
     numbers={ [['Contributions', total], ['Repositories', profile?.[0]], ['Followers', profile?.[1]], ['Following', profile?.[2]]] }
     counts={counts} metricLabel="Contributions" activityName="contributions" working={working} motionPaused={motionPaused} />;
 }

@@ -16,8 +16,8 @@ export const projects = [
     description:
       'ATS resume analysis platform with scoring, keyword gap checks, AI rewrite suggestions, and downloadable report support.',
     image: '/projects/resume-checker-shot.jpg',
-    technologies: ['React', 'Spring Boot', 'MongoDB'],
-    github: 'https://github.com/SumanKarmakar467/Resume_Checker.git',
+    technologies: ['React', 'Node.js', 'Express', 'REST APIs'],
+    github: 'https://github.com/SumanKarmakar467/Resume_Checker',
     live: 'https://resume-checker-alpha-two.vercel.app',
     featured: true,
   },
@@ -50,8 +50,11 @@ export const projects = [
       'Restaurant website with menu highlights, signature dishes, and contact sections in a responsive layout.',
     image: '/projects/bellaVista-hd.jpg',
     technologies: ['HTML', 'CSS', 'JavaScript'],
-    github: 'https://github.com/SumanKarmakar467/BellaVista_Restaurant.git',
+    github: 'https://github.com/SumanKarmakar467/BellaVista_Restaurant',
     live: 'https://suman-bella-vista.vercel.app/',
     featured: false,
   },
 ];
+
+const projectNames = { 3: 'LeetCode Metrics', 4: 'My Food Project', 5: 'BellaVista Restaurant' };
+export const getProjectName = (project) => projectNames[project.id] ?? project.title;

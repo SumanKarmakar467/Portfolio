@@ -1,9 +1,14 @@
-.portfolio-shell { position: relative; isolation: isolate; }
+.portfolio-shell {
+  --section-surface: color-mix(in srgb, var(--bg-secondary) 74%, transparent);
+  position: relative;
+  isolation: isolate;
+}
 .portfolio-shell .container {
   width: min(calc(100% - 2 * var(--page-gutter)), var(--container-max));
   max-width: none;
   margin-inline: auto;
 }
+.intro-sections { isolation: isolate; }
 
 .showcase-section { padding-block: var(--section-spacing); border-top: 1px solid var(--border-subtle); }
 .showcase-heading {
@@ -30,9 +35,9 @@
   color: var(--text-primary);
   font-size: var(--text-small);
   font-weight: 500;
-  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast), translate var(--duration-fast);
 }
-.showcase-button:hover { border-color: var(--border-hover); background: var(--bg-hover); color: var(--accent-primary); }
+.showcase-button:hover { translate: 0 -2px; border-color: var(--border-hover); background: var(--bg-hover); color: var(--accent-primary); }
 .showcase-button--primary { border-color: var(--text-primary); background: var(--text-primary); color: var(--text-inverse); }
 .showcase-button--primary:hover { border-color: var(--accent-primary); background: var(--accent-primary); color: var(--text-inverse); }
 .showcase-button:disabled { opacity: .65; cursor: wait; }
@@ -43,56 +48,30 @@
 .skip-link { position: fixed; z-index: 100; top: .65rem; left: var(--page-gutter); background: var(--text-primary); color: var(--text-inverse); padding: .6rem 1rem; border-radius: var(--radius-md); transform: translateY(-180%); }
 .skip-link:focus { transform: none; }
 
-.lunar-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.lunar-backdrop::before, .lunar-backdrop::after { position: absolute; inset: 0; content: ''; }
-.lunar-backdrop::before {
-  inset: -24px;
-  background:
-    radial-gradient(circle at 19% 27%, #e5e8e855 0 .55px, transparent 1px) 0 0 / 163px 157px,
-    radial-gradient(circle at 73% 52%, #e5e8e844 0 .55px, transparent 1px) 19px 33px / 237px 217px;
-  opacity: .36;
-  animation: background-drift 110s ease-in-out infinite alternate;
-}
-.lunar-backdrop::after {
-  opacity: .025;
-  background: url('/lunar-grain.png') 0 0 / 96px;
-}
-@keyframes background-drift { to { transform: translate3d(14px, -12px, 0); } }
-.motion-paused .lunar-backdrop::before { animation-play-state: paused; }
-.lunar-progress { position: fixed; inset: calc(var(--nav-height) + .9rem) var(--page-gutter) auto auto; z-index: 48; width: 1.12rem; aspect-ratio: 1; border: 1px solid var(--border-default); border-radius: 50%; pointer-events: none; background: var(--bg-primary); display: grid; place-items: center; }
-.lunar-progress span { width: .65rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-primary); clip-path: inset(0 calc(100% - var(--progress, 0) * 100%) 0 0); }
+.portfolio-progress { position: fixed; z-index: 51; inset: calc(var(--nav-height) - 2px) 0 auto; height: 2px; pointer-events: none; }
+.portfolio-progress span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--accent-hover), var(--accent-primary)); transform: scaleX(var(--progress, 0)); transform-origin: left; }
 .back-to-top-btn { border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--accent-primary); }
 .back-to-top-btn:hover { border-color: var(--accent-primary); }
 
-.highlights { border-block: 1px solid var(--border-subtle); background: var(--bg-secondary); }
-.highlights-inner { display: grid; grid-template-columns: .8fr repeat(3, 1fr); }
-.highlights h2 { align-self: center; font: 500 var(--text-label)/1.5 var(--font-mono); color: var(--text-secondary); letter-spacing: .09em; text-transform: uppercase; padding: 1.25rem 1rem 1.25rem 0; }
-.highlights a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .25rem .7rem; border-left: 1px solid var(--border-subtle); padding: 1.2rem clamp(.7rem, 2vw, 2rem); }
-.highlights a:hover { background: var(--bg-hover); color: var(--accent-primary); }
-.highlights strong { color: var(--accent-primary); font: 500 clamp(1.35rem, 2vw, 2rem)/1.2 var(--font-primary); letter-spacing: -.045em; }
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .portfolio-shell:not(.motion-paused) :is(.showcase-heading, .entrance-card) {
-      animation: section-arrival .6s var(--ease-standard) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-shell:not(.motion-paused) :is(.showcase-heading, .entrance-card)[data-revealed]:not(:focus-within) {
+    animation: section-arrival .72s var(--ease-cinematic) both;
   }
+  .portfolio-shell:not(.motion-paused) .about-copy[data-revealed] { animation-delay: 75ms; }
+  .portfolio-shell:not(.motion-paused) .about-portrait[data-revealed] { animation-delay: 130ms; }
 }
-@keyframes section-arrival { from { opacity: .94; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes section-arrival { from { opacity: .45; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes timeline-trace { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 @media (max-width: 720px) {
-  .showcase-section { padding-block: clamp(64px, 13vw, 88px); }
-  .highlights-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .highlights :is(a, h2) { padding: .9rem .65rem; }
-  .highlights a:nth-child(3) { border-left: 0; }
-  .highlights a:nth-child(n + 3) { border-top: 1px solid var(--border-subtle); }
-  .highlights a { font-size: var(--text-small); }
+  .showcase-section { padding-block: clamp(3.75rem, 11vw, 5.5rem); }
+  .showcase-heading { gap: .6rem; margin-bottom: 1.4rem; }
+  .showcase-label { margin-bottom: .55rem; }
+  .showcase-description { margin-top: .58rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lunar-backdrop::before { animation: none; }
   .inline-link span, .showcase-button { transition: none; }
   .inline-link:hover span { transform: none; }
+  .showcase-button:hover { translate: none; }
 }

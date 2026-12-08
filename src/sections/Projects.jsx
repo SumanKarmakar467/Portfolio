@@ -1,22 +1,22 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { projects } from '../constants/projects';
+import { getProjectName as nameOf, projects } from '../constants/projects';
 import SectionHeading from '../components/SectionHeading';
+import useIntersectionObserver from '../hooks/useIntersectionObserver';
 import './Projects.css';
 
 const projectDetails = {
   1: { category: 'AI', problem: 'Tailor a workout plan to the person using it and keep exercise tracking in the same workflow.', features: ['Onboarding wizard', 'Personalized workout plans', 'Daily exercise, streak, and weekly progress tracking', 'Plan viewer and admin dashboard'], architecture: 'React interface, Node.js application backend, MongoDB data storage, and Claude integration for plan generation.' },
-  2: { category: 'AI', problem: 'Make it easier to identify keyword gaps and understand how a résumé may be scored.', features: ['ATS scoring', 'Keyword gap checks', 'AI rewrite suggestions', 'Downloadable reports'], architecture: 'React frontend with a Spring Boot backend and MongoDB.' },
+  2: { category: 'AI', problem: 'Make it easier to identify keyword gaps and understand how a résumé may be scored.', features: ['ATS scoring', 'Keyword gap checks', 'AI rewrite suggestions', 'Downloadable reports'], architecture: 'React frontend with a Node.js and Express REST API.' },
   3: { category: 'Web', problem: 'Bring LeetCode profile statistics and progress into a single view.', features: ['LeetCode profile data', 'Progress visualization', 'Responsive dashboard'], architecture: 'A JavaScript dashboard that fetches profile data through an API.' },
   4: { category: 'Web', features: ['Dish and category showcases', 'Responsive web sections'] },
   5: { category: 'Web', features: ['Menu and signature dish highlights', 'Contact section', 'Responsive layout'] },
 };
 
-const allProjects = projects.map((project, index) => ({ ...project, ...projectDetails[project.id], index: index + 1 }));
-const technologies = [...new Set(projects.flatMap((project) => project.technologies))].sort();
-const categories = ['All', ...new Set(allProjects.map((project) => project.category))];
-const projectNames = { 3: 'LeetCode Metrics', 4: 'My Food Project', 5: 'BellaVista Restaurant' };
-const nameOf = (project) => projectNames[project.id] ?? project.title;
+const allProjects = projects
+  .map((project) => ({ ...project, ...projectDetails[project.id] }))
+  .sort((first, second) => Number(second.featured) - Number(first.featured));
+const technologies = new Set(projects.flatMap((project) => project.technologies));
 
 function ProjectImage({ project, lazy = true }) {
   const [failed, setFailed] = useState(false);
@@ -27,17 +27,157 @@ function ProjectImage({ project, lazy = true }) {
   );
 }
 
-function ProjectLinks({ project }) {
+function ProjectLinks({ project, overlay = false, focusable = true }) {
+  const className = overlay ? 'showcase-button' : 'inline-link';
+  const tabIndex = focusable ? undefined : -1;
   return (
     <>
-      {project.live && <a className="inline-link" href={project.live} target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
-      {project.github && <a className="inline-link" href={project.github} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>}
+      {project.live && <a className={className} tabIndex={tabIndex} href={project.live} target="_blank" rel="noopener noreferrer">{overlay ? 'Demo' : 'Live demo'} <span aria-hidden="true">↗</span></a>}
+      {project.github && <a className={className} tabIndex={tabIndex} href={project.github} target="_blank" rel="noopener noreferrer">{overlay ? 'Source' : 'Source code'} <span aria-hidden="true">↗</span></a>}
     </>
   );
 }
 
 function Tags({ project }) {
   return <ul className="project-tags" aria-label="Technologies">{project.technologies.map((name) => <li key={name}>{name}</li>)}</ul>;
+}
+
+function galleryPosition(index, active, count) {
+  const offset = (index - active + count) % count;
+  if (offset === 0) return 'current';
+  if (offset === 1) return 'next';
+  if (offset === count - 1) return 'previous';
+  return offset <= count / 2 ? 'after' : 'before';
+}
+
+function ProjectShowcase({ items, onOpen, motionPaused, dialogOpen }) {
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const { ref, isIntersecting } = useIntersectionObserver({ threshold: .2, rootMargin: '0px' });
+  const touchStart = useRef(null);
+  const touchHandled = useRef(false);
+  const count = items.length;
+  const rotating = count > 1 && !motionPaused && !dialogOpen && !reducedMotion && !hovered && !focused && !touching && isIntersecting;
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
+
+  const step = useCallback((direction) => {
+    setActive((current) => (current + direction + count) % count);
+  }, [count]);
+
+  useEffect(() => {
+    if (!rotating) return undefined;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) step(1);
+    }, 2300);
+    return () => window.clearInterval(timer);
+  }, [active, rotating, step]);
+
+  const onArrow = (event) => {
+    if (count < 2 || event.altKey || event.metaKey || event.ctrlKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  };
+  const beginTouch = (event) => {
+    if (!event.isPrimary) return;
+    touchHandled.current = false;
+    if (event.pointerType !== 'touch') return;
+    touchStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+    setTouching(true);
+  };
+  const activate = (index) => {
+    if (index === active) onOpen(items[index]);
+    else setActive(index);
+  };
+  const endTouch = (event, index) => {
+    const start = touchStart.current;
+    if (start?.id !== event.pointerId) return;
+    touchStart.current = null;
+    setTouching(false);
+    if (event.type === 'pointercancel') return;
+
+    const horizontal = event.clientX - start.x;
+    const vertical = event.clientY - start.y;
+    touchHandled.current = true;
+    if (count > 1 && Math.abs(horizontal) >= 40 && Math.abs(horizontal) > Math.abs(vertical)) {
+      step(horizontal > 0 ? -1 : 1);
+    } else if (Math.hypot(horizontal, vertical) <= 12 && event.timeStamp - start.time < 550) {
+      activate(index);
+    }
+  };
+
+  return (
+    <div className="project-showcase" ref={ref}
+      onPointerOver={(event) => {
+        if (event.pointerType === 'mouse') {
+          setHovered(Boolean(event.target.closest('.project-gallery-card, .project-showcase-details')));
+        }
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => setFocused(event.target.matches(':focus-visible'))}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+      <div className="project-gallery" data-single={count === 1}>
+        <div className="project-gallery-track">
+          {items.map((item, index) => {
+            const position = galleryPosition(index, active, count);
+            const current = position === 'current';
+            const visible = current || position === 'previous' || position === 'next';
+            const name = nameOf(item);
+
+            return (
+              <div className="project-gallery-card" key={item.id} data-position={position} aria-hidden={!visible || undefined}>
+                <div className="project-card-image">
+                  <button type="button" className="project-media project-showcase-media"
+                    aria-label={current ? `Open ${name} case study` : `Show ${name}`}
+                    aria-keyshortcuts={count > 1 && visible ? 'ArrowLeft ArrowRight' : undefined}
+                    tabIndex={visible ? undefined : -1}
+                    data-multiple={count > 1}
+                    onKeyDown={onArrow} onPointerDown={beginTouch}
+                    onPointerUp={(event) => endTouch(event, index)} onPointerCancel={(event) => endTouch(event, index)}
+                    onClick={(event) => {
+                      if (touchHandled.current && event.detail > 0) return;
+                      activate(index);
+                    }}>
+                    <ProjectImage project={item} lazy={!isIntersecting} />
+                  </button>
+                  {(item.live || item.github) && (
+                    <div className="project-hover-actions"><ProjectLinks project={item} overlay focusable={visible} /></div>
+                  )}
+                </div>
+                {(position === 'previous' || position === 'next') && (
+                  <span className="project-neighbor-name" aria-hidden="true">
+                    {position === 'previous' && <span>←</span>}{name}{position === 'next' && <span>→</span>}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="project-showcase-details" aria-live={rotating ? 'off' : 'polite'}>
+        {items.map((item, index) => (
+          <article className="project-copy" data-active={index === active} key={item.id}>
+            <h3>{nameOf(item)}</h3>
+            <p>{item.description}</p>
+            <Tags project={item} />
+            <div className="project-links">
+              <button className="inline-link project-case-link" type="button" onClick={() => onOpen(item)}>Case study <span aria-hidden="true">↗</span></button>
+              <ProjectLinks project={item} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function ProjectModal({ project, onClose }) {
@@ -80,19 +220,15 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
-export default function Projects({ projectSearch }) {
+export default function Projects({ projectSearch, motionPaused }) {
   const [selected, setSelected] = useState(null);
-  const [category, setCategory] = useState('All');
-  const [tech, setTech] = useState('All');
-  const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [featuredFirst, setFeaturedFirst] = useState(true);
-  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState(null);
 
   useEffect(() => {
     try {
       const savedQuery = localStorage.getItem('projectSearchQuery');
       if (savedQuery) {
-        setQuery(savedQuery);
+        setFilter({ query: savedQuery, technology: false });
         localStorage.removeItem('projectSearchQuery');
       }
     } catch {
@@ -101,67 +237,32 @@ export default function Projects({ projectSearch }) {
   }, []);
 
   useEffect(() => {
-    if (!projectSearch) return;
-    const byTechnology = projectSearch.technology && technologies.includes(projectSearch.query);
-    setTech(byTechnology ? projectSearch.query : 'All');
-    setQuery(byTechnology ? '' : projectSearch.query);
-    setCategory('All');
-    setFeaturedOnly(false);
+    if (projectSearch) setFilter(projectSearch);
   }, [projectSearch]);
 
   const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    const matches = allProjects.filter((project) =>
-      (category === 'All' || project.category === category)
-      && (tech === 'All' || project.technologies.includes(tech))
-      && (!featuredOnly || project.featured)
-      && [nameOf(project), project.title, project.description, project.category, ...project.technologies]
-        .some((value) => value?.toLowerCase().includes(term)));
-    return featuredFirst ? matches.sort((a, b) => Number(b.featured) - Number(a.featured)) : matches;
-  }, [category, featuredFirst, featuredOnly, query, tech]);
-
-  const isUnfiltered = !query.trim() && category === 'All' && tech === 'All' && !featuredOnly;
-  const clearFilters = () => { setQuery(''); setTech('All'); setCategory('All'); setFeaturedOnly(false); };
+    if (!filter?.query.trim()) return allProjects;
+    if (filter.technology && technologies.has(filter.query)) {
+      return allProjects.filter((project) => project.technologies.includes(filter.query));
+    }
+    const term = filter.query.trim().toLowerCase();
+    return allProjects.filter((project) => [nameOf(project), project.title, project.description, project.category, ...project.technologies]
+      .some((value) => value?.toLowerCase().includes(term)));
+  }, [filter]);
 
   return (
     <section id="projects" className="portfolio-anchor showcase-section projects-section" aria-labelledby="projects-heading">
       <div className="container">
-        <SectionHeading id="projects-heading" label="// Selected work" title="Things I’ve built."
-          description="Full-stack applications, dashboards, and responsive sites."
-          action={<a href="https://github.com/SumanKarmakar467/" target="_blank" rel="noopener noreferrer" className="inline-link">All projects on GitHub <span aria-hidden="true">↗</span></a>} />
-        <div className="project-filters">
-          <label className="project-filter-search">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" /></svg>
-            <span className="sr-only">Search projects</span>
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects" />
-          </label>
-          <label><span className="sr-only">Project category</span><select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item} value={item}>{item === 'All' ? 'All categories' : item}</option>)}</select></label>
-          <label><span className="sr-only">Project technology</span><select value={tech} onChange={(event) => setTech(event.target.value)}>{['All', ...technologies].map((item) => <option key={item} value={item}>{item === 'All' ? 'All technologies' : item}</option>)}</select></label>
-          <button type="button" aria-pressed={featuredOnly} onClick={() => setFeaturedOnly(!featuredOnly)}>Featured only</button>
-          <button type="button" aria-pressed={featuredFirst} onClick={() => setFeaturedFirst(!featuredFirst)}>Featured first</button>
-          <output aria-live="polite">{filtered.length} {filtered.length === 1 ? 'project' : 'projects'}</output>
-        </div>
-        <div className="project-list">
-          {filtered.map((project, index) => (
-            <article key={project.id} className={`project-row entrance-card${isUnfiltered && index === 0 && project.featured ? ' project-featured' : ''}`}>
-              <button type="button" className="project-media" aria-label={`Open ${nameOf(project)} case study`} onClick={() => setSelected(project)}>
-                <ProjectImage project={project} />
-                <span className="project-media-arrow" aria-hidden="true">↗</span>
-              </button>
-              <div className="project-copy">
-                <p className="project-meta">{String(project.index).padStart(2, '0')} <span aria-hidden="true">/</span> {project.category}</p>
-                <h3>{nameOf(project)}</h3>
-                <p>{project.description}</p>
-                <Tags project={project} />
-                <div className="project-links">
-                  <button className="inline-link project-case-link" type="button" onClick={() => setSelected(project)}>Case study <span aria-hidden="true">↗</span></button>
-                  <ProjectLinks project={project} />
-                </div>
-              </div>
-            </article>
-          ))}
-          {!filtered.length && <div className="project-empty"><p>No projects match your filters.</p><button type="button" className="showcase-button" onClick={clearFilters}>Clear filters</button></div>}
-        </div>
+        <SectionHeading id="projects-heading" label="// Selected work" title="Things I’ve built." />
+        {filter?.query.trim() && (
+          <div className="project-filter-summary">
+            <p role="status">{filtered.length ? `Projects matching “${filter.query}”` : `No projects match “${filter.query}”.`}</p>
+            <button type="button" className="inline-link" onClick={() => setFilter(null)}>Show all projects</button>
+          </div>
+        )}
+        {filtered.length > 0 && (
+          <ProjectShowcase key={filtered.map(({ id }) => id).join(',')} items={filtered} onOpen={setSelected} motionPaused={motionPaused} dialogOpen={Boolean(selected)} />
+        )}
       </div>
       {selected && createPortal(<ProjectModal key={selected.id} project={selected} onClose={() => setSelected(null)} />, document.body)}
     </section>

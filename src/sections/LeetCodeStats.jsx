@@ -44,7 +44,7 @@ async function loadLeetCode(signal) {
 export default function LeetCodeStats({ motionPaused }) {
   const working = useEngineeringActivity('lunar-leetcode-v2', loadLeetCode);
   const data = working.data;
-  return <EngineeringPanel id="leetcode" title="LeetCode" profileUrl={`https://leetcode.com/u/${username}/`}
+  return <EngineeringPanel id="leetcode" title="LeetCode" username={username} profileUrl={`https://leetcode.com/u/${username}/`}
     numbers={['Solved', 'Easy', 'Medium', 'Hard'].map((label, index) => [label, data?.totals[index]])}
     counts={data?.counts} metricLabel="Submissions" activityName="submissions" working={working} motionPaused={motionPaused} />;
 }

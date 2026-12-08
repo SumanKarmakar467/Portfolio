@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ThemeToggle from './ThemeToggle';
 import './Navbar.css';
 
 const links = [
-  ['Home', 'hero'], ['About', 'about'], ['Projects', 'projects'],
-  ['Experience', 'experience'], ['Stack', 'techstack'], ['Contact', 'contact'],
+  ['Home', 'hero'], ['About', 'about'], ['Experience', 'experience'], ['Projects', 'projects'],
+  ['GitHub & LeetCode', 'activity'], ['Tech Stack', 'techstack'],
+  ['Education & Certificates', 'credentials'], ['Connect', 'contact'],
 ];
 
 export default function Navbar() {
@@ -25,7 +27,7 @@ export default function Navbar() {
       setNav((current) => current.active === active && current.scrolled === scrolled ? current : { active, scrolled });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const desktop = window.matchMedia('(min-width: 861px)');
+    const desktop = window.matchMedia('(min-width: 1161px)');
     const closeOnDesktop = () => { if (desktop.matches) menu.current?.close(); };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -46,19 +48,19 @@ export default function Navbar() {
   return (
     <header className={`portfolio-nav${nav.scrolled ? ' is-scrolled' : ''}`}>
       <div className="container portfolio-nav-row">
-        <a href="#hero" className="portfolio-brand" aria-label="LUNAR home">
-          <i className="lunar-mark" aria-hidden="true" /><span>LUNAR</span>
+        <a href="#hero" className="portfolio-brand" aria-label="Suman Karmakar home">
+          <span className="portfolio-mark" aria-hidden="true">SK</span><span className="portfolio-brand-name">Suman Karmakar</span>
         </a>
         <nav className="portfolio-nav-desktop" aria-label="Main navigation">{renderLinks()}</nav>
         <div className="portfolio-nav-actions">
-          <a className="lunar-resume" href="/resume.pdf" target="_blank" rel="noopener" aria-label="View résumé">Résumé <span aria-hidden="true">↗</span></a>
+          <ThemeToggle />
           <button type="button" className="portfolio-menu-toggle" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="portfolio-mobile-nav" onClick={() => menu.current.showModal()}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
           </button>
         </div>
       </div>
       <dialog id="portfolio-mobile-nav" className="portfolio-nav-mobile" ref={menu} aria-label="Navigation menu">
-        <header><span className="portfolio-brand"><i className="lunar-mark" aria-hidden="true" />LUNAR</span>
+        <header><span className="portfolio-brand"><span className="portfolio-mark" aria-hidden="true">SK</span>Suman Karmakar</span>
           <button type="button" className="portfolio-menu-toggle" aria-label="Close navigation" autoFocus onClick={() => menu.current.close()}>×</button>
         </header>
         <nav aria-label="Main navigation">{renderLinks(true)}</nav>

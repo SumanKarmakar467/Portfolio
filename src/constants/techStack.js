@@ -9,7 +9,6 @@ export const techStack = {
   ],
   backend: [
     { name: 'Java', icon: 'JAVA', level: 73 },
-    { name: 'Spring Boot', icon: 'SPRING', level: 72 },
     { name: 'Node.js', icon: 'NODE', level: 74 },
     { name: 'Express', icon: 'EXP', level: 72 },
     { name: 'REST APIs', icon: 'API', level: 73 },

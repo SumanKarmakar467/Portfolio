@@ -141,7 +141,7 @@ export default function VoiceAssistant({ onClose }) {
       ))}</div>}
       <div className="assistant-transcript" role="log" aria-label="Conversation" ref={transcript}>
         {messages.map(({ role, content }, index) => (
-          <p key={index} data-role={role}><span>{role === 'user' ? 'You' : 'LUNAR'}</span>{content}</p>
+          <p key={index} data-role={role}><span>{role === 'user' ? 'You' : 'Assistant'}</span>{content}</p>
         ))}
       </div>
       <p className="assistant-status" role="status">{notice || (status === 'working' ? 'Working on your question…' : status === 'listening' ? 'Listening…' : '')}</p>

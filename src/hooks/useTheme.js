@@ -1,46 +1,25 @@
-import { useState, useEffect, useRef } from 'react';
-
-function readStoredTheme() {
-  try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark' || saved === 'light') return saved;
-  } catch {
-    // localStorage unavailable (private browsing, blocked storage, etc.)
-  }
-  return 'dark';
-}
+import { useEffect, useState } from 'react';
 
 export default function useTheme() {
-  const [theme, setTheme] = useState(readStoredTheme);
-
-  const isFirstRun = useRef(true);
+  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(theme);
-
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // Ignore write failures; theme still applies for this session.
-    }
-
-    if (isFirstRun.current) {
-      isFirstRun.current = false;
-      return undefined;
-    }
-
-    root.classList.add('theme-transition');
-    const timeoutId = window.setTimeout(() => {
-      root.classList.remove('theme-transition');
-    }, 450);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [theme]);
+    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    const background = getComputedStyle(root).getPropertyValue('--bg-primary').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+    setTheme(next);
+
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // The selected theme still applies if storage is disabled.
+    }
   };
 
   return { theme, toggleTheme };

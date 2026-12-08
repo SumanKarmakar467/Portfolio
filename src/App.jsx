@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
+import AuroraBackground from './components/AuroraBackground';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import AssistantLauncher from './components/AssistantLauncher';
@@ -16,9 +17,6 @@ import Certifications from './sections/Certifications';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 import SectionHeading from './components/SectionHeading';
-import { projects } from './constants/projects';
-import { techStack } from './constants/techStack';
-import { certifications } from './constants/certifications';
 import './Showcase.css';
 
 export default function App() {
@@ -29,6 +27,17 @@ export default function App() {
   useEffect(() => {
     const fragment = window.location.hash.slice(1);
     document.getElementById(fragment)?.scrollIntoView({ behavior: 'instant' });
+
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-revealed', '');
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: .1 });
+    document.querySelectorAll('.showcase-heading, .entrance-card').forEach((element) => reveal.observe(element));
+    return () => reveal.disconnect();
   }, []);
 
   const searchProjects = (query, technology = true) => {
@@ -39,35 +48,29 @@ export default function App() {
 
   return (
     <div className={`portfolio-shell${motionPaused ? ' motion-paused' : ''}`}>
+      <AuroraBackground />
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <div className="lunar-backdrop" aria-hidden="true" />
       <Navbar />
       <ScrollProgress />
 
       <main id="main-content" tabIndex={-1}>
-        <Hero motionPaused={motionPaused} onToggleMotion={() => setMotionPaused((paused) => !paused)} />
-        <section className="highlights" aria-labelledby="highlights-heading">
-          <div className="container highlights-inner">
-            <h2 id="highlights-heading">Engineering<br />highlights</h2>
-            <a href="#projects"><strong>{projects.length}</strong> Selected projects</a>
-            <a href="#techstack"><strong>{Object.values(techStack).flat().length}</strong> Technologies</a>
-            <a href="#certifications"><strong>{certifications.length}</strong> Credentials</a>
-          </div>
-        </section>
-        <About />
-        <Projects projectSearch={projectSearch} />
+        <div id="hero" className="intro-sections">
+          <Hero motionPaused={motionPaused} onToggleMotion={() => setMotionPaused((paused) => !paused)} />
+          <About />
+        </div>
         <Experience />
-        <TechStack onProjectSearch={searchProjects} />
+        <Projects projectSearch={projectSearch} motionPaused={motionPaused} />
         <section id="activity" className="portfolio-anchor showcase-section" aria-labelledby="activity-heading">
           <div className="container">
-            <SectionHeading id="activity-heading" label="// Engineering activity" title="Beyond the projects." />
+            <SectionHeading id="activity-heading" label="// Engineering activity" title="GitHub & LeetCode." />
             <div className="engineering-grid">
               <GitHubStats motionPaused={motionPaused} />
               <LeetCodeStats motionPaused={motionPaused} />
             </div>
           </div>
         </section>
-        <section className="showcase-section" aria-labelledby="credentials-heading">
+        <TechStack onProjectSearch={searchProjects} />
+        <section id="credentials" className="portfolio-anchor showcase-section" aria-labelledby="credentials-heading">
           <div className="container">
             <SectionHeading id="credentials-heading" label="// Education and credentials" title="What I’ve studied." />
             <div className="credentials-grid">

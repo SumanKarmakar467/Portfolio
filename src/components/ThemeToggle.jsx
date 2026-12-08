@@ -1,22 +1,22 @@
 import React from 'react';
+import useTheme from '../hooks/useTheme';
+import './ThemeToggle.css';
 
-export default function ThemeToggle({ theme, toggleTheme }) {
+export default function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  const label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+
   return (
-    <button
-      className="neu-raised-sm w-10 h-10 flex items-center justify-center rounded-full text-muted transition-all duration-300 hover:text-primary hover:rotate-12 active:scale-90"
-      style={{ background: 'var(--surface)' }}
-      onClick={toggleTheme}
-      aria-label="Toggle theme"
-    >
-      {theme === 'dark' ? (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
-        </svg>
-      ) : (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
-        </svg>
-      )}
+    <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={label} title={label}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <g className="theme-toggle-sun">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+        </g>
+        <g className="theme-toggle-moon">
+          <path d="M20.9 13.35A8.8 8.8 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" />
+        </g>
+      </svg>
     </button>
   );
 }

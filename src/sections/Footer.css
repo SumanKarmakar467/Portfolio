@@ -1,9 +1,9 @@
 .site-footer { border-top: 1px solid var(--border-subtle); background: var(--bg-secondary); }
-.lunar-footer { display: grid; grid-template-columns: .8fr 1.2fr auto; gap: 1.5rem 2rem; padding-block: clamp(2rem, 4vw, 4rem); align-items: start; }
-.lunar-footer-brand { display: inline-flex; gap: .65rem; align-items: center; font-size: 1.1rem; font-weight: 550; min-height: 44px; }
-.lunar-footer nav { display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
-.lunar-footer :is(.inline-link, .footer-copyright) { font-size: var(--text-small); }
-.lunar-footer p:not(.showcase-label) { color: var(--text-secondary); font-size: .78rem; margin-top: .4rem; }
-.lunar-footer p a { color: var(--text-primary); text-decoration: underline; }
+.portfolio-footer { display: grid; grid-template-columns: .8fr 1.2fr auto; gap: 1.5rem 2rem; padding-block: clamp(2rem, 4vw, 4rem); align-items: start; }
+.portfolio-footer-brand { display: inline-flex; gap: .65rem; align-items: center; font-size: 1.1rem; font-weight: 550; min-height: 44px; }
+.portfolio-footer nav { display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+.portfolio-footer :is(.inline-link, .footer-copyright) { font-size: var(--text-small); }
+.portfolio-footer p:not(.showcase-label) { color: var(--text-secondary); font-size: .78rem; margin-top: .4rem; }
+.portfolio-footer p a { color: var(--text-primary); text-decoration: underline; }
 .footer-back { white-space: nowrap; }
-@media (max-width: 840px) { .lunar-footer { grid-template-columns: minmax(0, 1fr); gap: .9rem; } }
+@media (max-width: 840px) { .portfolio-footer { grid-template-columns: minmax(0, 1fr); gap: .9rem; } }

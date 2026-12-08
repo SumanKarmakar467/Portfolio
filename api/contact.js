@@ -29,7 +29,7 @@ export default post(12_000, async (body, request) => {
       'content-type': 'application/json',
       'Idempotency-Key': `portfolio-contact/${idempotencyKey}`,
     },
-    body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject: 'LUNAR portfolio inquiry', text: `From: ${sender} <${replyTo}>\n\n${note}` }),
+    body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject: 'Portfolio inquiry for Suman Karmakar', text: `From: ${sender} <${replyTo}>\n\n${note}` }),
     signal: AbortSignal.timeout(8500),
   });
   if (!response.ok) reject(502, 'The email service couldn’t accept the message. Try again or send an email draft.');

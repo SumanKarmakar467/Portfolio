@@ -5,7 +5,7 @@ export default function ScrollProgress() {
   const progress = useScrollProgress();
 
   return (
-    <div className="lunar-progress" aria-hidden="true" style={{ '--progress': Math.min(1, Math.max(0, progress / 100)) }}>
+    <div className="portfolio-progress" aria-hidden="true" style={{ '--progress': Math.min(1, Math.max(0, progress / 100)) }}>
       <span />
     </div>
   );

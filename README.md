@@ -1,6 +1,6 @@
-# LUNAR
+# Suman Karmakar Portfolio
 
-Suman Karmakar’s full-stack developer portfolio. LUNAR uses React, Vite, Tailwind CSS, and CSS custom properties for the Lunar Emerald design.
+Suman Karmakar’s full-stack developer portfolio uses React, Vite, Tailwind CSS, and CSS custom properties.
 
 ## Run locally
 
@@ -35,10 +35,10 @@ Use the existing Vercel project with the Vite framework preset, `npm run build` 
 
 ## Source map
 
-- `src/index.css` and `src/Showcase.css` define the Lunar Emerald tokens, layout, and shared motion.
-- `src/sections/Hero.jsx`, `src/components/MoonSurface.jsx`, and `src/components/moonScene.js` render the lunar scene and fallback.
+- `src/index.css` and `src/Showcase.css` define the design tokens, layout, and shared motion.
+- `src/sections/Hero.jsx` and `src/components/HeroCodePanel.jsx` render the landing page, résumé preview, and code examples.
 - `src/constants/` contains the portfolio’s projects, experience, education, credentials, and technologies.
 - `src/components/EngineeringPanel.jsx`, `src/hooks/useEngineeringActivity.js`, and `src/sections/activityData.js` support the activity dashboard.
 - `src/components/AssistantLauncher.jsx` loads the assistant on demand. `api/` and `server/http.js` hold the integration endpoints and request safeguards.
-- `public/fonts/` contains Geist and IBM Plex Mono with their open font licenses. The lunar texture source is credited in the footer. [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)
+- `public/fonts/` contains Geist and IBM Plex Mono with their open font licenses.
 - `scripts/prerender.js` generates the production HTML from the same React components used by the browser.

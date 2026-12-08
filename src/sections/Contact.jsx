@@ -72,7 +72,7 @@ export default function Contact() {
   const openDraft = (event) => {
     const fields = new FormData(event.currentTarget.form);
     const body = [fields.get('message'), '', fields.get('name'), fields.get('email')].join('\n').trim();
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent('LUNAR portfolio inquiry')}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent('Portfolio inquiry for Suman Karmakar')}&body=${encodeURIComponent(body)}`;
   };
 
   return (

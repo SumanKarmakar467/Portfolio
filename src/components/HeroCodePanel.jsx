@@ -73,16 +73,18 @@ function highlight(line) {
 
 export default function HeroCodePanel({ paused }) {
   const { ref, isIntersecting } = useIntersectionObserver({ rootMargin: '0px' });
-  const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
-  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const [reduced, setReduced] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
   const [position, setPosition] = useState({ index: 0, length: 72 });
   const sample = SAMPLES[position.index];
-  const lines = (reduced ? sample.code : sample.code.slice(0, position.length)).split('\n');
+  const lines = (reduced || paused ? sample.code : sample.code.slice(0, position.length)).split('\n');
 
   useEffect(() => {
     const preference = window.matchMedia(REDUCED_MOTION);
     const change = (event) => setReduced(event.matches);
     const visibility = () => setPageVisible(!document.hidden);
+    setReduced(preference.matches);
+    visibility();
     preference.addEventListener('change', change);
     document.addEventListener('visibilitychange', visibility);
     return () => {

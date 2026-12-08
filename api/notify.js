@@ -11,7 +11,7 @@ export default post(512, async (body, request) => {
   const response = await fetch(webhook, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ content: 'A visitor opened the LUNAR portfolio.', allowed_mentions: { parse: [] } }),
+    body: JSON.stringify({ content: 'A visitor opened Suman Karmakar’s portfolio.', allowed_mentions: { parse: [] } }),
     signal: AbortSignal.timeout(3500),
   });
   if (!response.ok) reject(502, 'The visit notifier is unavailable.');

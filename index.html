@@ -1,31 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LUNAR | Suman Karmakar, Full-Stack Developer</title>
+    <title>Suman Karmakar, Full-Stack Developer</title>
     <meta name="description" content="Suman Karmakar’s full-stack developer portfolio with projects, professional experience, technical skills, and engineering activity." />
     <meta name="author" content="Suman Karmakar" />
-    <meta name="theme-color" content="#050505" />
+    <meta name="theme-color" content="#080914" />
+    <script>
+      (() => {
+        let theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch {
+          // Use the device preference when storage is unavailable.
+        }
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f4f9fe';
+      })();
+    </script>
     <link rel="canonical" href="https://suman-karmakar.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="LUNAR" />
+    <meta property="og:site_name" content="Suman Karmakar Portfolio" />
     <meta property="og:url" content="https://suman-karmakar.vercel.app/" />
-    <meta property="og:title" content="LUNAR | Suman Karmakar, Full-Stack Developer" />
+    <meta property="og:title" content="Suman Karmakar, Full-Stack Developer" />
     <meta property="og:description" content="View Suman Karmakar’s selected projects, full-stack experience, and engineering activity." />
-    <meta property="og:image" content="https://suman-karmakar.vercel.app/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LUNAR portfolio for Suman Karmakar with a moonrise over cratered terrain." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LUNAR | Suman Karmakar, Full-Stack Developer" />
+    <meta property="og:image" content="https://suman-karmakar.vercel.app/profile/suman-portrait.jpg" />
+    <meta property="og:image:width" content="960" />
+    <meta property="og:image:height" content="1280" />
+    <meta property="og:image:alt" content="Portrait of Suman Karmakar." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Suman Karmakar, Full-Stack Developer" />
     <meta name="twitter:description" content="Selected projects and professional experience from full-stack developer Suman Karmakar." />
-    <meta name="twitter:image" content="https://suman-karmakar.vercel.app/og-image.jpg" />
+    <meta name="twitter:image" content="https://suman-karmakar.vercel.app/profile/suman-portrait.jpg" />
 
     <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/lunar-horizon-fallback.webp" as="image" type="image/webp" fetchpriority="high" />
 
     <script type="application/ld+json">
       {

@@ -9,7 +9,10 @@
   width: min(calc(100% - 1.6rem), 27rem); max-height: calc(100dvh - 6rem);
   overflow: auto; overscroll-behavior: contain;
   padding: 1rem; border: 1px solid var(--border-default); border-radius: var(--radius-lg);
-  background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 12px 36px #0008;
+  background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 12px 36px var(--soft-shadow);
 }
 .portfolio-shell .back-to-top-btn { left: auto; right: clamp(.8rem, 3vw, 1.8rem); bottom: 4.8rem; width: 44px; height: 44px; }
-@media (max-width: 650px) { .portfolio-shell .back-to-top-btn { left: .8rem; right: auto; bottom: 1.25rem; } }
+@media (max-width: 650px) {
+  .voice-launcher { bottom: calc(.8rem + env(safe-area-inset-bottom)); }
+  .voice-panel, .portfolio-shell .back-to-top-btn { bottom: calc(4.05rem + env(safe-area-inset-bottom)); }
+}
