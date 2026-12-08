@@ -1,14 +1,32 @@
 .portfolio-shell {
-  --section-surface: color-mix(in srgb, var(--bg-secondary) 74%, transparent);
+  --section-spacing: clamp(4.75rem, 8.4vw, 8.5rem);
+  --section-surface: color-mix(in srgb, var(--bg-secondary) 57%, transparent);
   position: relative;
   isolation: isolate;
+}
+:root:not([data-theme="light"]) :is(.portfolio-hero, .portfolio-nav:not(.is-scrolled)) {
+  --bg-primary: #070b17;
+  --bg-secondary: #0e1628;
+  --bg-surface: #101a31;
+  --bg-hover: #182743;
+  --text-primary: #edf3ff;
+  --text-strong: #cbd8ec;
+  --text-secondary: #acbdd8;
+  --text-inverse: #070b17;
+  --accent-primary: #b6d9ff;
+  --accent-muted: #14233e;
+  --accent-wash: #1b3155;
+  --accent-border: #94bcfb61;
+  --border-subtle: #94bcfb29;
+  --border-default: #465877;
+  --border-hover: #819dc7;
 }
 .portfolio-shell .container {
   width: min(calc(100% - 2 * var(--page-gutter)), var(--container-max));
   max-width: none;
   margin-inline: auto;
 }
-.intro-sections { isolation: isolate; }
+.intro-sections { position: relative; isolation: isolate; overflow: clip; }
 
 .showcase-section { padding-block: var(--section-spacing); border-top: 1px solid var(--border-subtle); }
 .showcase-heading {

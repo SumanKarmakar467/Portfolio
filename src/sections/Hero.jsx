@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from 'react';
+import HeroBackground from '../components/HeroBackground';
 import { experience } from '../constants/experience';
 import './Hero.css';
 
 const currentRole = experience.find((job) => job.current);
+const roles = ['Full-stack developer', 'Frontend developer', 'Backend developer', 'DSA & problem solving'];
 
-export default function Hero({ motionPaused, onToggleMotion }) {
+export default function Hero({ motionPaused }) {
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -30,20 +32,17 @@ export default function Hero({ motionPaused, onToggleMotion }) {
 
   return (
     <section ref={heroRef} className="portfolio-hero" aria-labelledby="hero-title" onFocus={revealFocusedControl}>
-      <div className="hero-art" aria-hidden="true" />
+      <HeroBackground motionPaused={motionPaused} />
       <div className="container hero-layout">
         <div className="hero-intro">
-          <p className="showcase-label">Full-stack developer</p>
-          <p className="hero-name">Suman Karmakar</p>
-          <h1 id="hero-title">Building digital experiences <span>end to end.</span></h1>
-          <p className="hero-summary">I build responsive interfaces, reliable APIs, and the databases behind them.</p>
-          {currentRole && (
-            <a className="hero-current-role" href="#experience">
-              <span className="role-indicator" aria-hidden="true" />
-              <span><strong>Current experience</strong>{currentRole.role} at {currentRole.company}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          )}
+          <p className="showcase-label hero-kicker">
+            <span className="sr-only">Full-stack developer with frontend, backend, and data structures and algorithms experience</span>
+            <span className="hero-role-scroller" aria-hidden="true">
+              {roles.map((role, index) => <span key={role} style={{ '--role-delay': `${index * 3.6}s` }}>{role}</span>)}
+            </span>
+          </p>
+          <h1 id="hero-title" aria-label="Suman Karmakar">Suman<span>Karmakar</span></h1>
+          <p className="hero-summary">I build responsive web apps with React, Node.js APIs, and MongoDB.</p>
           <div className="hero-actions">
             <a href="#projects" className="showcase-button showcase-button--primary">Explore my work <span aria-hidden="true">↗</span></a>
             <div className="resume-control">
@@ -56,13 +55,17 @@ export default function Hero({ motionPaused, onToggleMotion }) {
               </figure>
             </div>
           </div>
+          {currentRole && (
+            <a className="hero-current-role" href="#experience">
+              <span className="role-indicator" aria-hidden="true" />
+              <span>{currentRole.role}<span className="hero-employer"> at {currentRole.company}</span></span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
       </div>
       <div className="container hero-bottom">
-        <a href="#about" className="inline-link"><span aria-hidden="true">↓</span> Scroll to explore</a>
-        <button type="button" className="hero-motion-control" onClick={onToggleMotion}>
-          {motionPaused ? 'Resume motion' : 'Pause motion'}
-        </button>
+        <a href="#about" className="inline-link"><span aria-hidden="true">↓</span> About me</a>
       </div>
     </section>
   );

@@ -8,7 +8,7 @@ const links = [
   ['Email', 'mailto:karmakarsuman12138@gmail.com'],
 ];
 
-export default function Footer() {
+export default function Footer({ motionPaused, onToggleMotion }) {
   return (
     <footer className="site-footer">
       <div className="container portfolio-footer">
@@ -23,7 +23,10 @@ export default function Footer() {
           </nav>
           <p>Visit notifications, when enabled, send a generic event. Messages are used to respond to inquiries.</p>
         </div>
-        <a href="#hero" className="inline-link footer-back">Back to top <span aria-hidden="true">↑</span></a>
+        <div className="footer-controls">
+          <a href="#hero" className="inline-link footer-back">Back to top <span aria-hidden="true">↑</span></a>
+          <button className="inline-link footer-motion" type="button" onClick={onToggleMotion}>{motionPaused ? 'Resume motion' : 'Pause motion'}</button>
+        </div>
       </div>
     </footer>
   );

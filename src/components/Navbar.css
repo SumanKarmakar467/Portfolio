@@ -1,4 +1,4 @@
-.portfolio-nav { position: fixed; z-index: 50; inset: 0 0 auto; border-bottom: 1px solid transparent; animation: nav-arrival 400ms var(--ease-cinematic) both; transition: background var(--duration-normal), border-color var(--duration-normal); }
+.portfolio-nav { position: fixed; z-index: 50; inset: 0 0 auto; border-bottom: 1px solid transparent; color: var(--text-primary); animation: nav-arrival 400ms var(--ease-cinematic) both; transition: background var(--duration-normal), border-color var(--duration-normal); }
 .portfolio-nav.is-scrolled { background: color-mix(in srgb, var(--bg-primary) 92%, transparent); border-color: var(--border-subtle); backdrop-filter: blur(12px); }
 @keyframes nav-arrival { from { opacity: .75; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .portfolio-nav-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; height: var(--nav-height); }
@@ -27,6 +27,7 @@
   .portfolio-nav-row, .portfolio-nav-actions { gap: .35rem; }
   .portfolio-nav-mobile[open] { padding-bottom: calc(1.35rem + env(safe-area-inset-bottom)); }
 }
+.motion-paused .portfolio-nav, .motion-paused .portfolio-nav-mobile[open] { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-nav, .portfolio-nav-mobile[open] { animation: none; transition: none; }
 }

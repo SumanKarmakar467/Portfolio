@@ -6,6 +6,7 @@ import BackToTop from './components/BackToTop';
 import AssistantLauncher from './components/AssistantLauncher';
 import useVisitNotifier from './hooks/useVisitNotifier';
 import Hero from './sections/Hero';
+import MoonJourney, { MoonRelay } from './components/MoonJourney';
 import About from './sections/About';
 import Experience from './sections/Experience';
 import Projects from './sections/Projects';
@@ -23,6 +24,14 @@ export default function App() {
   const [projectSearch, setProjectSearch] = useState(null);
   const [motionPaused, setMotionPaused] = useState(false);
   useVisitNotifier();
+
+  useEffect(() => {
+    try {
+      setMotionPaused(window.localStorage.getItem('portfolio-motion-paused') === 'true');
+    } catch {
+      // The motion controls still work when storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
     const fragment = window.location.hash.slice(1);
@@ -46,17 +55,28 @@ export default function App() {
     else window.location.hash = 'projects';
   };
 
+  const toggleMotion = () => {
+    const paused = !motionPaused;
+    setMotionPaused(paused);
+    try {
+      window.localStorage.setItem('portfolio-motion-paused', String(paused));
+    } catch {
+      // The choice still applies for the current page.
+    }
+  };
+
   return (
     <div className={`portfolio-shell${motionPaused ? ' motion-paused' : ''}`}>
-      <AuroraBackground />
+      <AuroraBackground motionPaused={motionPaused} />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
       <ScrollProgress />
 
       <main id="main-content" tabIndex={-1}>
         <div id="hero" className="intro-sections">
-          <Hero motionPaused={motionPaused} onToggleMotion={() => setMotionPaused((paused) => !paused)} />
+          <Hero motionPaused={motionPaused} />
           <About />
+          <MoonJourney motionPaused={motionPaused} />
         </div>
         <Experience />
         <Projects projectSearch={projectSearch} motionPaused={motionPaused} />
@@ -80,8 +100,9 @@ export default function App() {
           </div>
         </section>
         <Contact />
+        <MoonRelay motionPaused={motionPaused} />
       </main>
-      <Footer />
+      <Footer motionPaused={motionPaused} onToggleMotion={toggleMotion} />
       <AssistantLauncher />
       <BackToTop />
     </div>

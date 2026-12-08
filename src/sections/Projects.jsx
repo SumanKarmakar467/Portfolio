@@ -27,13 +27,11 @@ function ProjectImage({ project, lazy = true }) {
   );
 }
 
-function ProjectLinks({ project, overlay = false, focusable = true }) {
-  const className = overlay ? 'showcase-button' : 'inline-link';
-  const tabIndex = focusable ? undefined : -1;
+function ProjectLinks({ project }) {
   return (
     <>
-      {project.live && <a className={className} tabIndex={tabIndex} href={project.live} target="_blank" rel="noopener noreferrer">{overlay ? 'Demo' : 'Live demo'} <span aria-hidden="true">↗</span></a>}
-      {project.github && <a className={className} tabIndex={tabIndex} href={project.github} target="_blank" rel="noopener noreferrer">{overlay ? 'Source' : 'Source code'} <span aria-hidden="true">↗</span></a>}
+      {project.live && <a className="inline-link" href={project.live} target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
+      {project.github && <a className="inline-link" href={project.github} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>}
     </>
   );
 }
@@ -59,6 +57,7 @@ function ProjectShowcase({ items, onOpen, motionPaused, dialogOpen }) {
   const { ref, isIntersecting } = useIntersectionObserver({ threshold: .2, rootMargin: '0px' });
   const touchStart = useRef(null);
   const touchHandled = useRef(false);
+  const focusActiveCard = useRef(false);
   const count = items.length;
   const rotating = count > 1 && !motionPaused && !dialogOpen && !reducedMotion && !hovered && !focused && !touching && isIntersecting;
 
@@ -78,13 +77,20 @@ function ProjectShowcase({ items, onOpen, motionPaused, dialogOpen }) {
     if (!rotating) return undefined;
     const timer = window.setInterval(() => {
       if (!document.hidden) step(1);
-    }, 2300);
+    }, 4200);
     return () => window.clearInterval(timer);
   }, [active, rotating, step]);
+
+  useEffect(() => {
+    if (!focusActiveCard.current) return;
+    focusActiveCard.current = false;
+    ref.current?.querySelector('[data-position="current"] .project-showcase-media')?.focus({ preventScroll: true });
+  }, [active, ref]);
 
   const onArrow = (event) => {
     if (count < 2 || event.altKey || event.metaKey || event.ctrlKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
+    focusActiveCard.current = true;
     step(event.key === 'ArrowLeft' ? -1 : 1);
   };
   const beginTouch = (event) => {
@@ -116,15 +122,22 @@ function ProjectShowcase({ items, onOpen, motionPaused, dialogOpen }) {
   };
 
   return (
-    <div className="project-showcase" ref={ref}
+    <div className="project-showcase" ref={ref} role="region" aria-label="Project gallery" aria-roledescription="carousel"
       onPointerOver={(event) => {
         if (event.pointerType === 'mouse') {
-          setHovered(Boolean(event.target.closest('.project-gallery-card, .project-showcase-details')));
+          setHovered(Boolean(event.target.closest('.project-gallery-card, .project-gallery-controls, .project-showcase-details, .project-picker')));
         }
       }}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => setFocused(event.target.matches(':focus-visible'))}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+      {count > 1 && (
+        <div className="project-picker" role="group" aria-label="Choose a project">
+          {items.map((item, index) => (
+            <button key={item.id} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>{nameOf(item)}</button>
+          ))}
+        </div>
+      )}
       <div className="project-gallery" data-single={count === 1}>
         <div className="project-gallery-track">
           {items.map((item, index) => {
@@ -149,28 +162,28 @@ function ProjectShowcase({ items, onOpen, motionPaused, dialogOpen }) {
                     }}>
                     <ProjectImage project={item} lazy={!isIntersecting} />
                   </button>
-                  {(item.live || item.github) && (
-                    <div className="project-hover-actions"><ProjectLinks project={item} overlay focusable={visible} /></div>
-                  )}
                 </div>
-                {(position === 'previous' || position === 'next') && (
-                  <span className="project-neighbor-name" aria-hidden="true">
-                    {position === 'previous' && <span>←</span>}{name}{position === 'next' && <span>→</span>}
-                  </span>
-                )}
               </div>
             );
           })}
         </div>
+        {count > 1 && (
+          <div className="project-gallery-controls">
+            <button type="button" className="showcase-button" aria-label="Previous project" onClick={() => step(-1)}>←</button>
+            <span aria-hidden="true">{active + 1} / {count}</span>
+            <button type="button" className="showcase-button" aria-label="Next project" onClick={() => step(1)}>→</button>
+          </div>
+        )}
       </div>
       <div className="project-showcase-details" aria-live={rotating ? 'off' : 'polite'}>
         {items.map((item, index) => (
           <article className="project-copy" data-active={index === active} key={item.id}>
+            {item.category && <p className="showcase-label project-category">{item.category}</p>}
             <h3>{nameOf(item)}</h3>
             <p>{item.description}</p>
             <Tags project={item} />
             <div className="project-links">
-              <button className="inline-link project-case-link" type="button" onClick={() => onOpen(item)}>Case study <span aria-hidden="true">↗</span></button>
+              <button className="showcase-button showcase-button--primary" type="button" onClick={() => onOpen(item)}>Case study <span aria-hidden="true">↗</span></button>
               <ProjectLinks project={item} />
             </div>
           </article>

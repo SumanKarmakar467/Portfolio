@@ -15,8 +15,7 @@ const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
   const [hovered, setHovered] = useState(null);
-  const [focused, setFocused] = useState(null);
-  const [activeDate, setActiveDate] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [eaten, setEaten] = useState(() => new Set());
   const [game, setGame] = useState({ mode: 'showing', run: 0 });
   const [reduced, setReduced] = useState(() => window.matchMedia(MOTION_QUERY).matches);
@@ -25,8 +24,9 @@ function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
     week.flatMap((day, row) => day.count > 0 ? [`${column}:${row}`] : [])
   )).join(','), [weeks]);
   const targets = useMemo(() => targetKey ? targetKey.split(',').map((cell) => cell.split(':').map(Number)) : [], [targetKey]);
-  const firstDay = weeks.find((week) => week.some((day) => !day.empty))?.find((day) => !day.empty);
-  const active = hovered ?? focused;
+  const lastDay = weeks.at(-1)?.at(-1);
+  const active = hovered ?? selected ?? lastDay;
+  const selectedDate = selected?.date ?? lastDay?.date;
   let previousMonth;
 
   useLayoutEffect(() => {
@@ -66,7 +66,7 @@ function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
   return (
     <div>
       <div ref={scrollRef} className="activity-calendar-scroll" onMouseLeave={() => setHovered(null)}>
-        <div className="activity-calendar-timeline">
+        <div className="activity-calendar-timeline" style={{ '--activity-weeks': weeks.length }}>
           <div className="activity-calendar-months" aria-hidden="true">
             {weeks.map((week, index) => {
               const first = week.find((day) => !day.empty);
@@ -101,10 +101,11 @@ function ActivityCalendar({ weeks, activityName, getLevel, motionPaused }) {
                       className={`activity-cell ${mode}${isEaten ? ' is-eaten' : ''}`}
                       data-week={weekIndex}
                       data-day={dayIndex}
-                      tabIndex={day.date === (activeDate ?? firstDay?.date) ? 0 : -1}
+                      tabIndex={day.date === selectedDate ? 0 : -1}
+                      aria-pressed={day.date === selectedDate}
                       onMouseEnter={() => setHovered(day)}
-                      onFocus={() => { setFocused(day); setActiveDate(day.date); }}
-                      onBlur={() => setFocused(null)}
+                      onFocus={() => { setHovered(null); setSelected(day); }}
+                      onClick={() => setSelected(day)}
                       aria-label={`${day.count} ${activityName} on ${dateFormat.format(new Date(`${day.date}T00:00:00`))}`}
                     />
                   );
@@ -141,8 +142,8 @@ export default function ActivityReport({
     <article className="activity-report">
       <header className="activity-report-header">
         <h4>{title}</h4>
-        <select value={monthFilter} disabled={!available} onChange={(event) => onMonthChange(event.target.value)} aria-label={`Filter ${activityName} by month`}>
-          {months.map((month) => <option key={month} value={month}>{month === 'all' ? 'Last 12 months' : month}</option>)}
+        <select value={monthFilter} disabled={!available} onChange={(event) => onMonthChange(event.target.value)} aria-label={`Filter ${activityName} by period`}>
+          {months.map((month) => <option key={month} value={month}>{month === 'recent' ? 'Last 90 days' : month === 'all' ? 'Last 12 months' : month}</option>)}
         </select>
       </header>
 

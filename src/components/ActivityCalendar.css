@@ -7,10 +7,8 @@
 }
 
 .activity-report {
-  padding: clamp(.65rem, 1.45vw, .95rem);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-secondary);
+  padding-top: .95rem;
+  border-top: 1px solid var(--border-default);
 }
 
 .activity-report-header,
@@ -39,18 +37,19 @@
 
 .activity-calendar-scroll,
 .activity-calendar-empty {
-  padding: clamp(.65rem, 2.3vw, 1.2rem);
+  padding: clamp(.55rem, 1.55vw, .88rem);
   border: 1px solid var(--border);
   border-radius: .68rem;
   background: var(--background);
 }
 
-.activity-calendar-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--engineering-outline) var(--bg-primary); }
+.activity-calendar-scroll { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--engineering-outline) var(--bg-primary); }
 .activity-calendar-empty { min-height: 9rem; display: grid; align-items: center; color: var(--muted); }
+.activity-calendar-scroll, .activity-calendar-empty { min-height: 9rem; }
 
 .activity-calendar-timeline {
-  --cell-size: 13px;
-  --cell-spacing: 3px;
+  --cell-spacing: 2px;
+  --cell-size: clamp(7px, calc(100cqi / var(--activity-weeks) - var(--cell-spacing)), 24px);
   width: max-content;
   min-width: 100%;
 }
@@ -85,7 +84,7 @@
   border-radius: 3px;
 }
 
-.activity-cell:hover { outline: 1px solid var(--engineering-accent); outline-offset: 1px; }
+.activity-cell:is(:hover, [aria-pressed="true"]) { outline: 1px solid var(--engineering-accent); outline-offset: 0; }
 .activity-level-0 { background: var(--activity-level-0); }
 .activity-level-1 { background: var(--activity-level-1); }
 .activity-level-2 { background: var(--activity-level-2); }

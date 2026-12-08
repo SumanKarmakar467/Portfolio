@@ -21,6 +21,7 @@ const technologyByName = new Map(Object.values(techStack).flat().map(({ name, ic
 const orbitSkills = groups.flatMap(({ dark, light, skills }) => skills.map((name) => ({
   name, icon: technologyByName.get(name), dark, light,
 })));
+const separation = Math.PI * (3 - Math.sqrt(5));
 
 function CategoryIcon({ path }) {
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
@@ -28,21 +29,26 @@ function CategoryIcon({ path }) {
 
 function TechOrbit({ onPointerEnter }) {
   return (
-    <div className="toolkit-orbit" aria-hidden="true">
-      <div className="toolkit-orbit-track">
-        {orbitSkills.map(({ name, icon, dark, light }, index) => {
-          const angle = 2 * Math.PI * index / orbitSkills.length - Math.PI / 2;
-          return (
-            <span className="toolkit-orbit-point" key={name} title={name} style={{
-              '--toolkit-x': `${50 + 50 * Math.cos(angle)}%`,
-              '--toolkit-y': `${50 + 50 * Math.sin(angle)}%`,
-              '--toolkit-color-dark': dark,
-              '--toolkit-color-light': light,
-            }}>
-              <span className="toolkit-orbit-icon" onPointerEnter={onPointerEnter}><TechnologyIcon name={icon} /></span>
-            </span>
-          );
-        })}
+    <div className="toolkit-orbit" data-orbit-destination aria-hidden="true" onPointerEnter={onPointerEnter}>
+      <div className="toolkit-globe-axis">
+        <div className="toolkit-orbit-track">
+          {orbitSkills.map(({ name, icon, dark, light }, index) => {
+            const y = 1 - 2 * (index + .5) / orbitSkills.length;
+            const ring = Math.sqrt(1 - y * y);
+            const angle = index * separation;
+            return (
+              <span className="toolkit-orbit-point" key={name} title={name} style={{
+                '--toolkit-x': (ring * Math.cos(angle)).toFixed(4),
+                '--toolkit-y': y.toFixed(4),
+                '--toolkit-z': (ring * Math.sin(angle)).toFixed(4),
+                '--toolkit-color-dark': dark,
+                '--toolkit-color-light': light,
+              }}>
+                <span className="toolkit-orbit-icon"><TechnologyIcon name={icon} branded /></span>
+              </span>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

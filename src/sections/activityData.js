@@ -18,12 +18,13 @@ export function recentDays() {
 
 export function recentMonths() {
   const now = new Date();
-  return ['all', ...Array.from({ length: 12 }, (_, index) => monthFormat.format(new Date(now.getFullYear(), now.getMonth() + index - 11, 1)))];
+  return ['recent', 'all', ...Array.from({ length: 12 }, (_, index) => monthFormat.format(new Date(now.getFullYear(), now.getMonth() - index, 1)))];
 }
 
 export function activityWeeks(counts, filter) {
   if (!counts || !Object.keys(counts).length) return [];
-  const dates = recentDays().filter((date) => (filter === 'all' || monthFormat.format(date) === filter));
+  const year = recentDays();
+  const dates = filter === 'recent' ? year.slice(-90) : year.filter((date) => filter === 'all' || monthFormat.format(date) === filter);
   if (!dates.length) return [];
   const days = [
     ...Array.from({ length: dates[0].getDay() }, (_, index) => ({ date: `pad-${index}`, empty: true, count: 0 })),
